@@ -1,0 +1,15 @@
+# Render Blueprint : serveur du chat multijoueur de la ville du Groupe Novi
+services:
+  - type: web
+    name: ville-novi
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://lucas-troteseil.fr,https://www.lucas-troteseil.fr
+      - key: NODE_VERSION
+        value: "20"

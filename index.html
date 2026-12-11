@@ -127,10 +127,13 @@
   #online li button.hide::before { display:none; }
   #online li.muted span { opacity:.45; text-decoration:line-through; }
   .pseudoRow input { font-size:15px; padding:10px 12px; border-radius:10px; border:1px solid #cfc5b6; background:#fff; }
-  #online { position:fixed; left:14px; top:48px; z-index:6; font-size:13px; }
+  #online { position:fixed; left:14px; top:48px; z-index:6; font-size:13px; max-width:240px; }
   #online button { appearance:none; border:0; background:rgba(20,18,16,.62); color:#fff; font:600 12px system-ui, sans-serif; padding:6px 10px; border-radius:8px; cursor:pointer; }
   #online button::before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:#4cd964; margin-right:6px; }
-  #online ul { display:none; list-style:none; margin:6px 0 0; padding:8px 12px; background:rgba(251,248,243,.94); border-radius:10px; max-height:40vh; overflow:auto; }
+  #online ul { display:none; list-style:none; margin:6px 0 0; padding:6px 10px; background:rgba(20,18,16,.55); color:#fff; border-radius:12px; max-height:40vh; overflow:auto; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #online li .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:middle; transition:box-shadow .15s, transform .15s; }
+  #online li.talk .dot { box-shadow:0 0 0 3px rgba(76,217,100,.55), 0 0 12px #4cd964; transform:scale(1.25); }
+  #online li.talk span { color:#a8f5b6; }
   #online.open ul { display:block; }
   #chat { position:fixed; left:14px; bottom:52px; width:min(340px, 70vw); z-index:6; display:grid; gap:6px; }
   #chatLog { max-height:170px; overflow:auto; display:flex; flex-direction:column; gap:3px; opacity:.0; transition:opacity .4s; }
@@ -141,6 +144,45 @@
   #chatSend, #micBtn { appearance:none; border:0; border-radius:9px; background:rgba(20,18,16,.7); color:#fff; font:600 12px system-ui, sans-serif; padding:7px 10px; cursor:pointer; }
   #micBtn { justify-self:start; }
   #micBtn.on { background:#c0262d; }
+  /* ---------- Interface mobile (paysage) ---------- */
+  #touchUi { position:fixed; inset:0; z-index:6; pointer-events:none; }
+  #touchUi button { pointer-events:auto; appearance:none; border:0; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+    display:grid; place-items:center; border-radius:50%; color:#fff; background:rgba(20,18,16,.42); box-shadow:inset 0 0 0 2px rgba(255,255,255,.28), 0 6px 18px rgba(0,0,0,.25);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:transform .1s, background .15s; }
+  #touchUi button:active, #touchUi button.press { transform:scale(.9); }
+  #touchUi svg { width:46%; height:46%; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #tAct { position:absolute; right:calc(env(safe-area-inset-right) + 26px); bottom:calc(env(safe-area-inset-bottom) + 30px); width:84px; height:84px; opacity:.55; }
+  #tAct.ready { opacity:1; background:rgba(242,193,78,.85); color:#1d1b19; box-shadow:0 0 0 3px rgba(255,255,255,.7), 0 0 24px rgba(242,193,78,.7); }
+  #tAct small { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font:700 10px system-ui, sans-serif; color:#fff; text-shadow:0 1px 3px #000; white-space:nowrap; }
+  .tSmall { position:absolute; width:52px; height:52px; }
+  #tMic { right:calc(env(safe-area-inset-right) + 124px); bottom:calc(env(safe-area-inset-bottom) + 22px); }
+  #tChat { right:calc(env(safe-area-inset-right) + 132px); bottom:calc(env(safe-area-inset-bottom) + 86px); }
+  #tView { right:calc(env(safe-area-inset-right) + 86px); bottom:calc(env(safe-area-inset-bottom) + 132px); }
+  #tRun { right:calc(env(safe-area-inset-right) + 22px); bottom:calc(env(safe-area-inset-bottom) + 136px); }
+  #tMap { position:absolute; right:calc(env(safe-area-inset-right) + 14px); top:calc(env(safe-area-inset-top) + 124px); width:44px; height:44px; }
+  #tPause { position:absolute; left:calc(env(safe-area-inset-left) + 14px); top:calc(env(safe-area-inset-top) + 12px); width:44px; height:44px; }
+  #tMic.on { background:#d63a3a; box-shadow:0 0 0 3px rgba(255,255,255,.6), 0 0 20px rgba(214,58,58,.7); }
+  #tRun.on { background:rgba(242,140,40,.85); }
+  #tMic.talk { animation:talkPulse .5s infinite alternate; }
+  @keyframes talkPulse { to { box-shadow:0 0 0 6px rgba(76,217,100,.55), 0 0 22px #4cd964; } }
+  #rotate { position:fixed; inset:0; z-index:40; display:none; place-items:center; text-align:center; background:#0d1220; color:#fff; padding:30px; font:600 17px system-ui, sans-serif; }
+  #rotate .ph { width:58px; height:96px; border:4px solid #fff; border-radius:12px; margin:0 auto 22px; animation:turn 1.8s ease-in-out infinite; }
+  @keyframes turn { 0%, 25% { transform:rotate(0); } 60%, 100% { transform:rotate(-90deg); } }
+  @media (orientation:portrait) { body.touch.playing #rotate { display:grid; } }
+  body.touch #help, body.touch #badge, body.touch #micBtn, body.touch #mapWrap span { display:none !important; }
+  body.touch #joy { left:calc(env(safe-area-inset-left) + 34px); bottom:calc(env(safe-area-inset-bottom) + 30px); width:132px; height:132px;
+    background:radial-gradient(circle, rgba(255,255,255,.08) 0 52%, rgba(255,255,255,.2) 53% 100%); border:2px solid rgba(255,255,255,.55); box-shadow:0 6px 20px rgba(0,0,0,.25); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+  body.touch #joyKnob { left:38px; top:38px; width:56px; height:56px; background:radial-gradient(circle at 35% 30%, #fff, #d9d4cc); box-shadow:0 4px 12px rgba(0,0,0,.35); }
+  body.touch #joy.run #joyKnob { background:radial-gradient(circle at 35% 30%, #ffe2a8, #f28c28); }
+  body.touch #online { left:calc(env(safe-area-inset-left) + 66px); top:calc(env(safe-area-inset-top) + 12px); font-size:12px; max-width:200px; }
+  body.touch #online ul { max-height:34vh; }
+  body.touch #chat { left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 10px); width:min(300px, 36vw); }
+  body.touch #chatLog { max-height:28vh; }
+  body.touch #chat .chatRow { display:none; }
+  body.touch #chat.typing .chatRow, body.touch #chat:focus-within .chatRow { display:flex; }
+  body.touch #prompt { top:auto; bottom:calc(env(safe-area-inset-bottom) + 132px); left:auto; right:calc(env(safe-area-inset-right) + 10px); transform:none; font-size:12px; }
+  body.touch #minimap { width:104px; height:104px; }
+  body.touch #crosshair { display:block; }
   .overlay.hero { background:linear-gradient(100deg, rgba(8,12,26,.68) 0%, rgba(8,12,26,.3) 46%, rgba(8,12,26,0) 72%); backdrop-filter:none; -webkit-backdrop-filter:none; justify-content:space-between; gap:5vw; padding:5vh 6vw; overflow:auto; }
   .heroTitle { color:#fff; max-width:560px; text-shadow:0 2px 24px rgba(0,0,0,.35); }
   .heroTitle > * { opacity:0; animation:heroIn .9s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -170,6 +212,16 @@
     .overlay.hero { flex-direction:column; justify-content:flex-start; align-items:stretch; padding:28px 18px; background:linear-gradient(180deg, rgba(8,12,26,.72), rgba(8,12,26,.35) 45%, rgba(8,12,26,.15)); }
     .heroCard { max-width:none; max-height:none; overflow:visible; }
     .techs { grid-template-columns:1fr; }
+  }
+  @media (orientation:landscape) and (max-height:520px) {   /* téléphone en paysage : titre et carte côte à côte, bouton « Entrer » visible sans défiler */
+    .overlay.hero { flex-direction:row; align-items:center; justify-content:space-between; gap:3vw; padding:10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      background:linear-gradient(100deg, rgba(8,12,26,.72), rgba(8,12,26,.3) 55%, rgba(8,12,26,.1)); }
+    .heroTitle { flex:1; max-width:none; }
+    .heroTitle h1 { font-size:clamp(26px, 5.4vw, 40px); margin:0 0 8px; }
+    .heroTitle .tag { font-size:13px; line-height:1.4; }
+    .heroTitle .chips { margin:8px 0 10px; }
+    .heroCard { flex:0 0 min(46vw, 380px); max-height:calc(100vh - 20px); overflow:auto; padding:14px 16px; display:flex; flex-direction:column; }
+    .heroCard h2, .heroCard .keys { display:none; }
   }
   .srow select { width:100%; font-size:13px; padding:6px; border-radius:8px; border:1px solid #cfc5b6; background:#fff; }
   #insActions { position:absolute; left:50%; bottom:74px; transform:translateX(-50%); display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:min(94vw,640px); }
@@ -238,19 +290,21 @@
       <span><kbd>Maj</kbd></span><span>Courir</span>
       <span><kbd>Entrée</kbd> <kbd>Tab</kbd></span><span>Écrire dans le chat (Tab libère aussi la souris)</span>
       <span><kbd>V</kbd></span><span>Activer / couper le micro</span>
+      <span><kbd>C</kbd></span><span>Vue à la 1re ou à la 3e personne</span>
       <span><kbd>Échap</kbd></span><span>Pause / reposer le produit</span>
     </div>
     <div class="keys hidden" id="keysTouch">
       <span><kbd>Joystick</kbd></span><span>Se déplacer (pouce gauche)</span>
       <span><kbd>Glisser</kbd></span><span>Regarder (pouce droit)</span>
-      <span><kbd>Toucher</kbd></span><span>Prendre un produit</span>
+      <span><kbd>Toucher</kbd> <kbd>✋</kbd></span><span>Interagir avec ce que vise le point central</span>
+      <span><kbd>🎤</kbd> <kbd>💬</kbd> <kbd>👁</kbd></span><span>Micro, chat, vue 1re / 3e personne</span>
     </div>
     <label class="pseudoRow"><span>Votre pseudo <small>(pas de nom ni prénom, juste un pseudo)</small></span>
       <input id="pseudo" maxlength="16" autocomplete="off" spellcheck="false" placeholder="ex. Flocon42">
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <details class="setDetails"><summary>Réglages (qualité, son, commandes…)</summary><div class="settings" data-settings></div></details>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.4 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.5 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -300,8 +354,8 @@
 <div id="crosshair"></div>
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
-<div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.4</div>
+<div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
+<div id="badge" class="hidden">Prototype v1.5</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -323,6 +377,16 @@
 <div id="resumeHint" class="hidden">Cliquez pour reprendre la visite</div>
 <div id="lightbox" class="hidden"><img id="lightImg" alt=""></div>
 <div id="joy" class="hidden"><div id="joyKnob"></div></div>
+<div id="touchUi" class="hidden">
+  <button id="tPause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  <button id="tMap" aria-label="Plan"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/></svg></button>
+  <button id="tRun" class="tSmall" aria-label="Courir"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M6 20l3.5-5 3 2 1-6-4 1.5L8 15 M13 11l2.5 3 3.5.5 M11 8.5l3-1.5 2 4"/></svg></button>
+  <button id="tView" class="tSmall" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="tChat" class="tSmall" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+  <button id="tMic" class="tSmall" aria-label="Micro"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg></button>
+  <button id="tAct" aria-label="Interagir"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12 M11 11V4a1.5 1.5 0 0 1 3 0v7 M14 11V5.5a1.5 1.5 0 0 1 3 0V13 M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 14a1.6 1.6 0 0 1 2.6-1.8L8 13.5"/></svg><small id="tActLbl"></small></button>
+</div>
+<div id="rotate"><div><div class="ph"></div>Tournez votre téléphone<br><small style="font-weight:400;opacity:.8">La ville se visite en mode paysage.</small></div></div>
 
 <div id="inspect" class="hidden">
   <div id="insTitle"><small id="insBrand"></small><span id="insName"></span><div id="insBadges"></div></div>
@@ -2472,6 +2536,21 @@ function blocked(x, z) {
   return Math.abs(x) > FENCE - .45 || Math.abs(z) > FENCE - .45;   // barrières autour de la ville
 }
 
+/* Se lever : première place libre devant le siège, puis derrière, sur les côtés, de plus en plus loin */
+function standUp() {
+  const sd = player.seat; player.seat = null;
+  const { fx, fz } = sd, h = sd.hip;
+  const dirs = [[fx, fz], [-fz, fx], [fz, -fx], [-fx, -fz]];
+  for (const d of [.8, 1.05, 1.35, 1.7, 2.2]) for (const [a, b] of dirs) {
+    const x = h.x + a * d, z = h.z + b * d;
+    if (!blocked(x, z)) { player.pos.x = x; player.pos.z = z; return; }
+  }
+  for (let r = .6; r < 4; r += .4) for (let k = 0; k < 16; k++) {
+    const an = k / 16 * Math.PI * 2, x = h.x + Math.cos(an) * r, z = h.z + Math.sin(an) * r;
+    if (!blocked(x, z)) { player.pos.x = x; player.pos.z = z; return; }
+  }
+  player.pos.x = h.x + fx * .8; player.pos.z = h.z + fz * .8;
+}
 const joy = { active:false, id:null, ox:0, oy:0, x:0, y:0 };
 function updatePlayer(dt) {
   let f = 0, r = 0;
@@ -2484,23 +2563,71 @@ function updatePlayer(dt) {
   const len = Math.hypot(f, r);
   if (len > 1) { f /= len; r /= len; }
   if (player.seat) {
-    if (len > .01) { const sd = player.seat; player.seat = null; player.pos.x = sd.hip.x + sd.fx * .8; player.pos.z = sd.hip.z + sd.fz * .8; }
-    else { player.pos.set(player.seat.hip.x, player.seat.hip.y + .68, player.seat.hip.z); camera.position.copy(player.pos); camera.rotation.set(player.pitch, player.yaw, 0); return; }
+    if (len > .01) standUp();
+    else { player.pos.set(player.seat.hip.x, player.seat.hip.y + .68, player.seat.hip.z); placeCamera(0, dt); return; }
   }
-  const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 6.5 : 3.6;
+  const joyRun = joy.active && Math.hypot(joy.x, joy.y) > .93;
+  const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') || touchRun || joyRun) ? 6.5 : 3.6;
+  joyEl.classList.toggle('run', joyRun || touchRun);
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
   const dx = (-sy * f + cy * r) * speed * dt;
   const dz = (-cy * f - sy * r) * speed * dt;
-  if (!blocked(player.pos.x + dx, player.pos.z)) player.pos.x += dx;
-  if (!blocked(player.pos.x, player.pos.z + dz)) player.pos.z += dz;
+  const stuck = blocked(player.pos.x, player.pos.z);   // déjà dans un obstacle : on laisse sortir, sans jamais rester coincé
+  if (stuck || !blocked(player.pos.x + dx, player.pos.z)) player.pos.x += dx;
+  if (stuck || !blocked(player.pos.x, player.pos.z + dz)) player.pos.z += dz;
   player.pos.y += (terrainH(player.pos.x, player.pos.z) + 1.65 - player.pos.y) * Math.min(1, dt * 10);   // suit le relief
   const moving = len > .01;
   if (moving) { player.bob += dt * speed * 2.2; const st = Math.floor(player.bob / Math.PI); if (st !== player.step) { player.step = st; footstep(speed > 4); } }
-  camera.position.set(player.pos.x, player.pos.y + (moving ? Math.sin(player.bob) * .035 : 0), player.pos.z);
+  placeCamera(moving ? speed * len : 0, dt);
+}
+/* Vue : 1re personne (yeux du visiteur) ou 3e personne (caméra derrière l'épaule, qui se rapproche contre les murs) */
+let touchRun = false;
+const me = { av:null, ph:0, camD:3.2, waves:null, talk:0 };
+function buildMe() {
+  if (me.av) scene.remove(me.av.root);
+  const name = net.name || ($('pseudo').value.trim().slice(0, 16)) || 'Visiteur';
+  me.av = randomPerson(hashStr(name) % 97, { santa:net.id ? hashStr(net.id) % 3 === 0 : false });   // le même corps que celui que voient les autres
+  blob(me.av.root, 0, 0, .7, .7, 0, .35); scene.add(me.av.root); me.av.root.visible = false;
+  me.waves = addWaves(me.av.root);
+}
+function placeCamera(sp, dt) {
+  const tp = settings.view === 'tp' && !inspecting;
+  if (me.av) {
+    me.av.root.visible = tp && me.camD > .9;
+    if (tp) {
+      const gy = player.seat ? player.seat.hip.y - .5 : player.pos.y - 1.65;
+      me.av.root.position.set(player.pos.x, gy, player.pos.z); me.av.root.rotation.y = player.yaw + Math.PI;
+      if (player.seat) sitPose(me.av, .5); else { me.ph += dt * Math.min(11, sp * 2.6); walkPose(me.av, me.ph, sp > .25 ? 1 : 0); }
+    }
+  }
+  if (!tp) {
+    camera.position.set(player.pos.x, player.pos.y + (sp > 0 ? Math.sin(player.bob) * .035 : 0), player.pos.z);
+    camera.rotation.set(player.pitch, player.yaw, 0); return;
+  }
+  const cp = Math.cos(player.pitch), bx = Math.sin(player.yaw) * cp, bz = Math.cos(player.yaw) * cp, by = -Math.sin(player.pitch);
+  const hx = player.pos.x, hy = player.pos.y + .2, hz = player.pos.z;
+  let free = 3.2;   // recule tant qu'aucun mur ne coupe la vue
+  for (let d = .3; d <= 3.2; d += .15) if (camBlocked(hx + bx * d, hy + .35 + by * d, hz + bz * d)) { free = Math.max(.3, d - .3); break; }
+  me.camD = free < me.camD ? free : me.camD + (free - me.camD) * Math.min(1, dt * 3);
+  const d = me.camD;
+  let cy = hy + .35 + by * d;
+  cy = Math.max(cy, terrainH(hx + bx * d, hz + bz * d) + .35);
+  if (currentZone) cy = Math.min(cy, player.pos.y + 1.1);   // sous le plafond des boutiques
+  camera.position.set(hx + bx * d, cy, hz + bz * d);
   camera.rotation.set(player.pitch, player.yaw, 0);
 }
+function camBlocked(x, y, z) {   // seuls les obstacles assez hauts coupent la vue (pas les bancs ni les bacs à fleurs)
+  const r = .15, hit = b => x > b.min.x - r && x < b.max.x + r && z > b.min.z - r && z < b.max.z + r && b.max.y > y - .25 && b.min.y < y + .25;
+  if (boxes.some(hit) || (settings.xmas && xmasBoxes.some(hit))) return true;
+  return Math.abs(x) > FENCE - .3 || Math.abs(z) > FENCE - .3;
+}
+function setView(v) {
+  settings.view = v; saveSettings(); document.querySelectorAll('[data-s="view"]').forEach(el => { el.value = v; });
+  me.camD = .3;
+  toast(v === 'tp' ? 'Vue à la 3e personne' : 'Vue à la 1re personne', v === 'tp' ? 'Vous voyez votre personnage, comme les autres visiteurs le voient.' : 'Vous voyez la ville par les yeux de votre personnage.', 1800);
+}
 /* ---------- Réglages (sensibilité, inversion, champ de vision) ---------- */
-const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11, quality:'auto' };
+const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11, quality:'auto', view:'fp' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('novi-settings') || '{}')); } catch {}
 function saveSettings() { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch {} }
 function applySettings() { applyQuality(); camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); if (AU.voice) AU.voice.gain.value = settings.volume; }
@@ -2514,6 +2641,7 @@ function renderSettings() {
       <label class="scheck"><input type="checkbox" data-s="invertY" ${settings.invertY ? 'checked' : ''}> Inverser l'axe vertical</label>
       <h4>Affichage</h4>
       <label class="srow"><span>Qualité</span><select data-s="quality">${[['auto', 'Auto (' + Q_NAME[qAuto] + ')'], ['low', 'Basse · téléphones'], ['medium', 'Moyenne'], ['high', 'Haute']].map(([v, l]) => `<option value="${v}" ${settings.quality === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
+      <label class="srow"><span>Vue</span><select data-s="view">${[['fp', '1re personne'], ['tp', '3e personne (on voit son personnage)']].map(([v, l]) => `<option value="${v}" ${settings.view === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
       <h4>Ambiance</h4>
       <label class="srow"><span>Heure</span><select data-s="time">${[['auto', 'Cycle jour/nuit'], ['day', 'Jour'], ['dusk', 'Coucher de soleil'], ['night', 'Nuit']].map(([v, l]) => `<option value="${v}" ${settings.time === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
       <label class="scheck"><input type="checkbox" data-s="xmas" ${settings.xmas ? 'checked' : ''}> Décorations de Noël</label>
@@ -2715,10 +2843,10 @@ function setTarget(t) {
     hoverBox.setFromObject(t).expandByScalar(.02); hoverHelper.visible = true;
     $('crosshair').classList.add('active');
     const u = t.userData, label = u.kind === 'seat' ? 'S’asseoir' : u.kind === 'info' ? `${u.brand.short}, c’est quoi ? Lire le panneau` : u.kind === 'remote' ? `${u.name}` : u.kind === 'npc' ? (u.role === 'host' ? 'Parler à l’hôte d’accueil' : u.brand.id === 'senteurs' ? 'Quel parfum pour moi ? Parler à la conseillère' : 'Parler au conseiller') : `Prendre « ${u.product.name} »`;
-    $('prompt').textContent = `${label}  ·  Clic / E`;
-    $('prompt').classList.toggle('hidden', isTouch);
+    $('prompt').textContent = isTouch ? label : `${label}  ·  Clic / E`;
+    $('prompt').classList.remove('hidden'); $('tAct').classList.add('ready'); $('tActLbl').textContent = u.kind === 'seat' ? 'S’asseoir' : u.kind === 'remote' ? '' : u.kind === 'npc' ? 'Parler' : u.kind === 'info' ? 'Lire' : 'Prendre';
   } else {
-    hoverHelper.visible = false; $('crosshair').classList.remove('active'); $('prompt').classList.add('hidden');
+    hoverHelper.visible = false; $('crosshair').classList.remove('active'); $('prompt').classList.add('hidden'); $('tAct').classList.remove('ready'); $('tActLbl').textContent = '';
   }
 }
 function interact(t = target) {
@@ -3355,7 +3483,7 @@ const FP_REST = new THREE.Vector3(.3, -.3, -.55);
 fpHand.position.copy(FP_REST); fpHand.rotation.set(.3, .4, 0); curl(fpHand, .5);
 let fpReach = 0, fpCurl = .5, picking = false;
 function updateFpHand(dt) {
-  fpHand.visible = started && !inspecting;
+  fpHand.visible = started && !inspecting && settings.view !== 'tp';
   const hover = !!target && target.userData.kind === 'product';
   fpCurl = lerp(fpCurl, hover ? .12 : .5, Math.min(1, dt * 8)); curl(fpHand, fpCurl * (1 - fpReach * .7));
   const bob = Math.sin(player.bob) * .012;
@@ -3516,6 +3644,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); keys.clear(); $('chatIn').focus(); return; }
   if (e.code === 'Tab' && started && !inspecting && !planOpen && !isTouch) { e.preventDefault(); setFreeMouse(!freeByKey); return; }
   if (e.code === 'KeyV' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); toggleMic(); return; }
+  if (e.code === 'KeyC' && started && !inspecting && !planOpen) { setView(settings.view === 'tp' ? 'fp' : 'tp'); return; }
   if (e.key && e.key.toLowerCase() === 'm' && started && !inspecting) { planOpen ? closePlan(true) : openPlan(); return; }
   keys.add(e.code);
   if (e.code === 'KeyE' && started) interact();
@@ -3615,7 +3744,7 @@ function netConnect(name) {
 }
 function onNet(m) {
   switch (m.t) {
-    case 'welcome': net.id = m.id; net.name = m.name; if (Array.isArray(m.ice) && m.ice.length) { net.ice = m.ice; net.turn = m.ice.some(s => [].concat(s.urls).some(u => /^turns?:/.test(u))); } m.players.forEach(addRemote); $('chat').classList.remove('hidden'); renderOnline();
+    case 'welcome': net.id = m.id; net.name = m.name; buildMe(); if (localStorage.getItem('novi-online-closed') !== '1' && !(isTouch && innerHeight < 500)) $('online').classList.add('open'); if (Array.isArray(m.ice) && m.ice.length) { net.ice = m.ice; net.turn = m.ice.some(s => [].concat(s.urls).some(u => /^turns?:/.test(u))); } m.players.forEach(addRemote); $('chat').classList.remove('hidden'); renderOnline();
       chatSys(`Connecté en tant que « ${m.name} ». ${m.players.length ? m.players.length + ' autre(s) visiteur(s) en ligne.' : 'Vous êtes seul pour l’instant.'}`);
       if (net.mic) netSend({ t:'voice', on:true }); break;
     case 'join': addRemote(m); chatSys(`${m.name} est arrivé dans la ville.`); chatSound('join'); renderOnline(); if (net.mic) offerVoice(m.id); break;
@@ -3641,8 +3770,8 @@ function addRemote(m) {
   const av = randomPerson(hashStr(m.name) % 97, { santa:hashStr(m.id) % 3 === 0 }); scene.add(av.root); blob(av.root, 0, 0, .7, .7, 0, .35);
   const { t, a } = nameTex(m.name), lab = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false }));
   lab.scale.set(.3 * a, .3, 1); lab.position.y = 2.15; lab.renderOrder = 19; av.root.add(lab);
-  av.root.userData = { kind:'remote', name:m.name }; interactables.push(av.root);
-  const p = { id:m.id, name:m.name, av, lab, x:m.x, z:m.z, tx:m.x, tz:m.z, gy:m.gy || 0, yaw:m.yaw || 0, seat:m.seat, voice:m.voice, ph:0, pc:null };
+  av.root.userData = { kind:'remote', name:m.name }; interactables.push(av.root); const waves = addWaves(av.root);
+  const p = { id:m.id, name:m.name, av, lab, waves, talk:0, x:m.x, z:m.z, tx:m.x, tz:m.z, gy:m.gy || 0, yaw:m.yaw || 0, seat:m.seat, voice:m.voice, ph:0, pc:null };
   av.root.position.set(p.x, p.gy, p.z); av.root.visible = !isHidden(m.name); net.players.set(m.id, p);
 }
 function removeRemote(id) {
@@ -3723,8 +3852,9 @@ function renderOnline() {
   const n = net.players.size + (net.id ? 1 : 0);
   $('online').classList.toggle('hidden', !net.id);
   $('onlineCount').textContent = `${n} en ligne`;
-  $('onlineList').innerHTML = (net.id ? `<li><b>${esc(net.name)}</b> (vous)${net.mic ? ' 🎤' : ''}</li>` : '') +
-    [...net.players.values()].map(p => `<li class="${isHidden(p.name) ? 'muted' : ''}"><span>${esc(p.name)}${p.voice ? ' 🎤' : ''}${voiceState(p)}</span><button class="hide" data-name="${esc(p.name)}">${isHidden(p.name) ? 'Afficher' : 'Masquer'}</button></li>`).join('');
+  const dot = name => `<i class="dot" style="background:hsl(${hashStr(name) % 360},75%,62%)"></i>`;
+  $('onlineList').innerHTML = (net.id ? `<li data-id="me"><span>${dot(net.name)}<b>${esc(net.name)}</b> (vous)${net.mic ? ' 🎤' : ''}</span></li>` : '') +
+    [...net.players.values()].map(p => `<li data-id="${esc(p.id)}" class="${isHidden(p.name) ? 'muted' : ''}"><span>${dot(p.name)}${esc(p.name)}${p.voice ? ' 🎤' : ''}${voiceState(p)}</span><button class="hide" data-name="${esc(p.name)}">${isHidden(p.name) ? 'Afficher' : 'Masquer'}</button></li>`).join('');
 }
 /* --- voix en pair-à-pair (WebRTC), négociation « polie » pour éviter les collisions --- */
 function ensurePeer(id) {
@@ -3752,6 +3882,40 @@ function voiceBus() {   // la voix des visiteurs suit le volume général, même
   if (!AU.voice) { AU.voice = AU.ctx.createGain(); AU.voice.connect(AU.ctx.destination); }
   AU.voice.gain.value = settings.volume; return AU.voice;
 }
+/* Ondes qui sortent de la bouche de celui qui parle au micro */
+const waveTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4;
+  [[22, 8], [38, 7], [54, 6]].forEach(([r, w], i) => { g.lineWidth = w; g.globalAlpha = 1 - i * .25;
+    g.beginPath(); g.arc(64, 64, r, -.75, .75); g.stroke(); g.beginPath(); g.arc(64, 64, r, Math.PI - .75, Math.PI + .75); g.stroke(); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+function addWaves(root) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:waveTex, color:'#8ef0a0', transparent:true, depthWrite:false, opacity:0 }));
+  s.position.set(0, 1.7, .05); s.scale.setScalar(.5); s.renderOrder = 20; s.visible = false; root.add(s); return s;
+}
+const lvlBuf = new Float32Array(512);
+function levelOf(an) { an.getFloatTimeDomainData(lvlBuf); let s = 0; for (let i = 0; i < lvlBuf.length; i++) s += lvlBuf[i] * lvlBuf[i]; return Math.sqrt(s / lvlBuf.length); }
+function showTalk(w, talk) {
+  if (!w) return;
+  w.visible = talk > .03;
+  if (w.visible) { const k = (worldT * 2.2) % 1; w.scale.setScalar(.45 + talk * .35 + k * .25); w.material.opacity = Math.min(1, talk * 1.4) * (1 - k * .6); }
+}
+let talkT = 0;
+function updateSpeaking(dt) {
+  const k = Math.min(1, dt * 12);
+  if (me.an && net.mic) me.talk += (smooth(.012, .07, levelOf(me.an)) - me.talk) * k; else me.talk = 0;
+  showTalk(me.waves, me.talk);
+  net.players.forEach(p => {
+    p.talk = p.an && p.voice !== false ? p.talk + (smooth(.012, .07, levelOf(p.an)) - p.talk) * k : 0;
+    showTalk(p.waves, isHidden(p.name) ? 0 : p.talk);
+  });
+  if ((talkT += dt) > .15) {   // liste « en ligne » et bouton micro : qui parle en ce moment
+    talkT = 0;
+    document.querySelectorAll('#onlineList li[data-id]').forEach(li => { const id = li.dataset.id, t = id === 'me' ? me.talk : (net.players.get(id) || {}).talk || 0; li.classList.toggle('talk', t > .15); });
+    $('tMic').classList.toggle('talk', me.talk > .15);
+  }
+}
 function attachVoice(p, stream) {
   if (p.stream === stream && p.src) return; p.stream = stream;
   if (!AU.ctx) initAudio();
@@ -3762,6 +3926,7 @@ function attachVoice(p, stream) {
   if (p.src) p.src.disconnect();
   p.src = AU.ctx.createMediaStreamSource(stream); p.gain = p.gain || AU.ctx.createGain(); p.pan = p.pan || AU.ctx.createStereoPanner();
   p.gain.gain.value = 0; p.src.connect(p.gain).connect(p.pan).connect(voiceBus());
+  p.an = AU.ctx.createAnalyser(); p.an.fftSize = 512; p.src.connect(p.an);
 }
 async function toggleMic() {
   if (net.mic) {
@@ -3777,6 +3942,9 @@ async function toggleMic() {
     toast('Micro activé', 'Les visiteurs proches vous entendent, de moins en moins en s’éloignant.', 3600);
   }
   chatSound('mic', net.mic ? 1 : 0);
+  if (net.mic && AU.ctx) { me.micSrc = AU.ctx.createMediaStreamSource(net.mic); me.an = AU.ctx.createAnalyser(); me.an.fftSize = 512; me.micSrc.connect(me.an); }
+  else if (me.micSrc) { me.micSrc.disconnect(); me.micSrc = me.an = null; }
+  $('tMic').classList.toggle('on', !!net.mic);
   $('micBtn').textContent = net.mic ? '🎤 Micro activé (V)' : '🎤 Activer le micro (V)'; $('micBtn').classList.toggle('on', !!net.mic); renderOnline();
 }
 $('micBtn').addEventListener('click', toggleMic);
@@ -3800,7 +3968,7 @@ $('chatIn').addEventListener('keydown', e => { e.stopPropagation();
   if (e.key === 'Enter') { sendChat(); $('chatIn').blur(); if (freeByKey) setFreeMouse(false); }
   if (e.key === 'Escape') { $('chatIn').value = ''; $('chatIn').blur(); if (freeByKey) setFreeMouse(false); }
   if (e.key === 'Tab') { e.preventDefault(); $('chatIn').blur(); if (freeByKey) setFreeMouse(false); } });
-$('onlineCount').addEventListener('click', () => $('online').classList.toggle('open'));
+$('onlineCount').addEventListener('click', () => { const o = $('online').classList.toggle('open'); try { localStorage.setItem('novi-online-closed', o ? '0' : '1'); } catch {} });
 $('onlineList').addEventListener('click', e => { const b = e.target.closest('button.hide'); if (b) toggleHidden(b.dataset.name); });
 $('pseudo').value = localStorage.getItem('novi-pseudo') || '';
 
@@ -3810,13 +3978,29 @@ if (isTouch) { $('keysDesktop').classList.add('hidden'); $('keysTouch').classLis
 $('go').addEventListener('click', () => {
   started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); $('badge').classList.remove('hidden');
   stats.sessions++; saveStats(); track('session', ''); initAudio();
-  if (isTouch) { dragMode = true; joyEl.classList.remove('hidden'); $('crosshair').classList.add('hidden'); }
+  buildMe();
+  if (isTouch) {
+    dragMode = true; joyEl.classList.remove('hidden'); $('touchUi').classList.remove('hidden'); document.body.classList.add('playing');
+    const de = document.documentElement, fs = de.requestFullscreen || de.webkitRequestFullscreen;   // plein écran + paysage (Android ; iPhone : bandeau « tournez »)
+    try { const r = fs && fs.call(de, { navigationUI:'hide' }); Promise.resolve(r).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch {}
+  }
   else requestLock();
   toast('Bienvenue', 'Quatre boutiques vous attendent autour de la fontaine.', 3200);
   const pseudo = $('pseudo').value.trim().slice(0, 16); try { localStorage.setItem('novi-pseudo', pseudo); } catch {}
   if (!net.ws) netConnect(pseudo);
 });
-$('resume').addEventListener('click', () => { $('pause').classList.add('hidden'); requestLock(); });
+$('resume').addEventListener('click', () => { $('pause').classList.add('hidden'); if (!isTouch) requestLock(); });
+if (isTouch) document.body.classList.add('touch');
+/* Boutons tactiles : on agit au toucher (pas d'attente du clic) */
+const tBtn = (id, fn) => $(id).addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(e); }, { passive:false });
+tBtn('tAct', () => { if (target) interact(target); });
+tBtn('tMic', () => { if (net.id) toggleMic(); else toast('Micro indisponible', 'Le chat vocal demande la connexion au serveur.', 2200); });
+tBtn('tChat', () => { if (!net.id) return toast('Chat indisponible', 'Le chat demande la connexion au serveur.', 2200); $('chat').classList.add('typing', 'recent'); $('chatIn').focus(); });
+tBtn('tView', () => setView(settings.view === 'tp' ? 'fp' : 'tp'));
+tBtn('tRun', () => { touchRun = !touchRun; $('tRun').classList.toggle('on', touchRun); });
+tBtn('tMap', () => { planOpen ? closePlan(true) : openPlan(); });
+tBtn('tPause', () => { $('pause').classList.remove('hidden'); if ($('statsBox').open) renderStats(); });
+$('chatIn').addEventListener('blur', () => $('chat').classList.remove('typing'));
 const openAbout = () => $('about').classList.remove('hidden'), closeAbout = () => $('about').classList.add('hidden');
 $('aboutBtn').addEventListener('click', openAbout); $('aboutBtn2').addEventListener('click', openAbout); $('aboutClose').addEventListener('click', closeAbout);
 $('about').addEventListener('click', e => { if (e.target === $('about')) closeAbout(); });
@@ -3847,8 +4031,9 @@ function frame() {
       checkZone();
       updateAudio(dt);
       if ((mapT += dt) > .1) { mapT = 0; drawMinimap(); }
-      if (locked) setTarget(pick(0, 0));
+      if (locked || isTouch) setTarget(pick(0, 0));
       else if (dragMode && !isTouch) setTarget(pick(pointerNDC.x, pointerNDC.y));
+      updateSpeaking(dt);
     } else {
       flyBy();
     }
@@ -3869,7 +4054,7 @@ function flyBy() {
   camera.lookAt(flyLook);
 }
 // crochet de test (sans effet en jeu)
-window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, get quality() { return qApplied; }, net, toggleMic, get stats() { return stats; },
+window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
   start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); } };
 function finishLoading() {
   setLoad('Préparation des matériaux…');

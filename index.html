@@ -508,7 +508,7 @@ const PANEL_TITLES = { specs:'Spécifications', notes:'Notes olfactives', consei
    ========================================================= */
 const app = document.getElementById('app');
 const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));   // ajusté ensuite par le réglage Qualité
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2410,10 +2410,10 @@ function updatePlayer(dt) {
   camera.rotation.set(player.pitch, player.yaw, 0);
 }
 /* ---------- Réglages (sensibilité, inversion, champ de vision) ---------- */
-const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11 };
+const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11, quality:'auto' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('novi-settings') || '{}')); } catch {}
 function saveSettings() { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch {} }
-function applySettings() { camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); }
+function applySettings() { applyQuality(); camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); }
 const FMT = { sens:v => v.toFixed(1) + '×', fov:v => v + '°', volume:v => Math.round(v * 100) + ' %' };
 function renderSettings() {
   document.querySelectorAll('[data-settings]').forEach((box, i) => {
@@ -2422,6 +2422,8 @@ function renderSettings() {
       <label class="srow"><span>Sensibilité souris</span><input type="range" min="0.2" max="3" step="0.1" data-s="sens" value="${settings.sens}"><output>${settings.sens.toFixed(1)}×</output></label>
       <label class="srow"><span>Champ de vision</span><input type="range" min="55" max="95" step="1" data-s="fov" value="${settings.fov}"><output>${settings.fov}°</output></label>
       <label class="scheck"><input type="checkbox" data-s="invertY" ${settings.invertY ? 'checked' : ''}> Inverser l'axe vertical</label>
+      <h4>Affichage</h4>
+      <label class="srow"><span>Qualité</span><select data-s="quality">${[['auto', 'Auto (' + Q_NAME[qAuto] + ')'], ['low', 'Basse · téléphones'], ['medium', 'Moyenne'], ['high', 'Haute']].map(([v, l]) => `<option value="${v}" ${settings.quality === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
       <h4>Ambiance</h4>
       <label class="srow"><span>Heure</span><select data-s="time">${[['auto', 'Cycle jour/nuit'], ['day', 'Jour'], ['dusk', 'Coucher de soleil'], ['night', 'Nuit']].map(([v, l]) => `<option value="${v}" ${settings.time === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
       <label class="scheck"><input type="checkbox" data-s="xmas" ${settings.xmas ? 'checked' : ''}> Décorations de Noël</label>
@@ -2448,6 +2450,45 @@ document.addEventListener('input', e => {
   });
 });
 const AU = { ctx:null, outdoor:1 };
+/* ---------- Qualité graphique : Basse (téléphones), Moyenne, Haute ----------
+   Auto choisit selon l'appareil, puis baisse d'un cran si le jeu rame (moins de 30 images/s). */
+const Q_NAME = { low:'Basse', medium:'Moyenne', high:'Haute' };
+const Q = {
+  low:    { ratio:1,    shadow:0,    far:85,  fog:[28, 78],  snow:450,  lights:false },
+  medium: { ratio:1.35, shadow:1536, far:140, fog:[40, 100], snow:900,  lights:true },
+  high:   { ratio:1.75, shadow:3072, far:200, fog:[45, 110], snow:1400, lights:true },
+};
+let qAuto = isTouch || Math.min(innerWidth, innerHeight) < 600 ? 'low' : (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high';
+let qApplied = null;
+function applyQuality() {
+  const level = settings.quality === 'auto' ? qAuto : settings.quality;
+  if (level === qApplied || !Q[level]) return;
+  const q = Q[level], prev = qApplied && Q[qApplied]; qApplied = level;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, q.ratio)); renderer.setSize(innerWidth, innerHeight);
+  camera.far = q.far; camera.updateProjectionMatrix();
+  scene.fog.near = q.fog[0]; scene.fog.far = q.fog[1];
+  snow.geometry.setDrawRange(0, q.snow);
+  // ombres et lampes de la place : changer leur nombre oblige à recompiler les matériaux
+  const relight = !prev || !!prev.shadow !== !!q.shadow || prev.lights !== q.lights;
+  renderer.shadowMap.enabled = !!q.shadow; sun.castShadow = !!q.shadow;
+  if (q.shadow && (!prev || prev.shadow !== q.shadow)) {
+    sun.shadow.mapSize.set(q.shadow, q.shadow);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  renderer.shadowMap.needsUpdate = true;
+  plazaLights.forEach(l => { l.visible = q.lights; });
+  if (relight && prev) scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+  document.querySelectorAll('[data-s="quality"] option[value="auto"]').forEach(o => { o.textContent = `Auto (${Q_NAME[qAuto]})`; });
+}
+const qWatch = { t:0, n:0, grace:4 };
+function watchQuality(dt) {   // mode Auto : si le jeu rame pendant 4 s, on baisse d'un cran
+  if (settings.quality !== 'auto' || qAuto === 'low' || !started || document.hidden) { qWatch.t = qWatch.n = 0; return; }
+  if ((qWatch.grace -= dt) > 0) return;
+  qWatch.t += dt; qWatch.n++;
+  if (qWatch.t < 4) return;
+  const fps = qWatch.n / qWatch.t; qWatch.t = qWatch.n = 0;
+  if (fps < 30) { qAuto = qAuto === 'high' ? 'medium' : 'low'; applyQuality(); qWatch.grace = 3; toast('Qualité ajustée', `Affichage passé en qualité ${Q_NAME[qAuto].toLowerCase()} pour rester fluide.`, 3200); }
+}
 renderSettings(); applySettings();
 
 function look(dx, dy, k = .0022) {
@@ -3577,11 +3618,12 @@ function frame() {
     updateAmbience(dt); updateGuide(dt); runTweens(dt); updateFx(dt); updateFpHand(dt);
     spinning.forEach(h => h.rotation.y += dt * .6);
     renderer.render(scene, camera);
+    watchQuality(dt);
   }
   requestAnimationFrame(frame);
 }
 // crochet de test (sans effet en jeu)
-window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, get stats() { return stats; },
+window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, get quality() { return qApplied; }, get stats() { return stats; },
   start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); } };
 function finishLoading() {
   setLoad('Préparation des matériaux…');

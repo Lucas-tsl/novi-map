@@ -236,6 +236,8 @@
       <span><kbd>Souris</kbd></span><span>Regarder autour</span>
       <span><kbd>Clic</kbd> <kbd>E</kbd></span><span>Prendre un produit, parler au vendeur</span>
       <span><kbd>Maj</kbd></span><span>Courir</span>
+      <span><kbd>Entrée</kbd> <kbd>Tab</kbd></span><span>Écrire dans le chat (Tab libère aussi la souris)</span>
+      <span><kbd>V</kbd></span><span>Activer / couper le micro</span>
       <span><kbd>Échap</kbd></span><span>Pause / reposer le produit</span>
     </div>
     <div class="keys hidden" id="keysTouch">
@@ -248,7 +250,7 @@
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <details class="setDetails"><summary>Réglages (qualité, son, commandes…)</summary><div class="settings" data-settings></div></details>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.3 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.4 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -256,7 +258,7 @@
 <div id="chat" class="hidden">
   <div id="chatLog"></div>
   <div class="chatRow"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Entrée pour écrire aux visiteurs proches…"><button id="chatSend">Envoyer</button></div>
-  <button id="micBtn">🎤 Activer le micro</button>
+  <button id="micBtn">🎤 Activer le micro (V)</button>
 </div>
 <div id="about" class="overlay hidden">
   <div class="card aboutCard">
@@ -298,8 +300,8 @@
 <div id="crosshair"></div>
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
-<div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.3</div>
+<div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
+<div id="badge" class="hidden">Prototype v1.4</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -2501,7 +2503,7 @@ function updatePlayer(dt) {
 const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11, quality:'auto' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('novi-settings') || '{}')); } catch {}
 function saveSettings() { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch {} }
-function applySettings() { applyQuality(); camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); }
+function applySettings() { applyQuality(); camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); if (AU.voice) AU.voice.gain.value = settings.volume; }
 const FMT = { sens:v => v.toFixed(1) + '×', fov:v => v + '°', volume:v => Math.round(v * 100) + ' %' };
 function renderSettings() {
   document.querySelectorAll('[data-settings]').forEach((box, i) => {
@@ -3512,6 +3514,8 @@ addEventListener('keydown', e => {
   if (quizOpen) return;
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // saisie du pseudo ou du chat
   if (e.key === 'Enter' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); keys.clear(); $('chatIn').focus(); return; }
+  if (e.code === 'Tab' && started && !inspecting && !planOpen && !isTouch) { e.preventDefault(); setFreeMouse(!freeByKey); return; }
+  if (e.code === 'KeyV' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); toggleMic(); return; }
   if (e.key && e.key.toLowerCase() === 'm' && started && !inspecting) { planOpen ? closePlan(true) : openPlan(); return; }
   keys.add(e.code);
   if (e.code === 'KeyE' && started) interact();
@@ -3590,7 +3594,7 @@ renderer.domElement.addEventListener('touchend', e => {
    (nécessite server.js ; en hébergement statique, la ville reste en solo)
    ========================================================= */
 const net = { ws:null, id:null, name:'', players:new Map(), mic:null, opened:false, last:'', sendT:0 };
-const ICE = [{ urls:'stun:stun.l.google.com:19302' }];
+const ICE = [{ urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];   // remplacé par la liste du serveur (avec relais TURN) si elle existe
 const HEAR_FULL = 8, HEAR_MAX = 22, VOICE_FULL = 2.5, VOICE_MAX = 20;
 const netSend = m => { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(m)); };
 function netConnect(name) {
@@ -3611,14 +3615,14 @@ function netConnect(name) {
 }
 function onNet(m) {
   switch (m.t) {
-    case 'welcome': net.id = m.id; net.name = m.name; m.players.forEach(addRemote); $('chat').classList.remove('hidden'); renderOnline();
+    case 'welcome': net.id = m.id; net.name = m.name; if (Array.isArray(m.ice) && m.ice.length) { net.ice = m.ice; net.turn = m.ice.some(s => [].concat(s.urls).some(u => /^turns?:/.test(u))); } m.players.forEach(addRemote); $('chat').classList.remove('hidden'); renderOnline();
       chatSys(`Connecté en tant que « ${m.name} ». ${m.players.length ? m.players.length + ' autre(s) visiteur(s) en ligne.' : 'Vous êtes seul pour l’instant.'}`);
       if (net.mic) netSend({ t:'voice', on:true }); break;
-    case 'join': addRemote(m); chatSys(`${m.name} est arrivé dans la ville.`); renderOnline(); if (net.mic) offerVoice(m.id); break;
-    case 'leave': { const p = net.players.get(m.id); if (p) chatSys(`${p.name} est parti.`); removeRemote(m.id); renderOnline(); break; }
+    case 'join': addRemote(m); chatSys(`${m.name} est arrivé dans la ville.`); chatSound('join'); renderOnline(); if (net.mic) offerVoice(m.id); break;
+    case 'leave': { const p = net.players.get(m.id); if (p) { chatSys(`${p.name} est parti.`); chatSound('leave'); } removeRemote(m.id); renderOnline(); break; }
     case 'pos': { const p = net.players.get(m.id); if (p) { p.tx = m.x; p.tz = m.z; p.gy = m.gy; p.yaw = m.yaw; p.seat = m.seat; } break; }
     case 'chat': onChat(m); break;
-    case 'echo': chatLine(`<b>${esc(net.name)}</b> ${esc(m.text)}`); break;   // notre message, tel que filtré par le serveur
+    case 'echo': chatLine(`<b>${esc(net.name)}</b> ${esc(m.text)}`); chatSound('sent'); break;   // notre message, tel que filtré par le serveur
     case 'sys': chatSys(m.text); break;
     case 'signal': onSignal(m.from, m.data); break;
     case 'voice': { const p = net.players.get(m.id); if (p) { p.voice = m.on; renderOnline(); } break; }
@@ -3677,6 +3681,15 @@ function chatLine(html, op = 1) {
   $('chat').classList.add('recent'); clearTimeout(chatLine.t); chatLine.t = setTimeout(() => $('chat').classList.remove('recent'), 15000);
 }
 const chatSys = text => chatLine(`<i>${esc(text)}</i>`, .8);
+function chatSound(kind, k = 1) {   // petits carillons : message reçu, envoyé, arrivée, départ
+  if (!AU.ctx || !settings.sound) return;
+  const v = .09 * (.4 + .6 * k);
+  if (kind === 'msg') { tone(988, 1000, .16, v); setTimeout(() => tone(1319, 1330, .22, v * .85), 90); }
+  else if (kind === 'sent') tone(1568, 1200, .07, .035);
+  else if (kind === 'join') { tone(659, 665, .18, .06); setTimeout(() => tone(880, 885, .18, .06), 110); setTimeout(() => tone(1175, 1180, .3, .05), 220); }
+  else if (kind === 'leave') { tone(880, 875, .18, .05); setTimeout(() => tone(587, 580, .32, .045), 120); }
+  else if (kind === 'mic') tone(k ? 660 : 990, k ? 990 : 660, .14, .06, 'triangle');
+}
 function onChat(m) {
   const p = net.players.get(m.id), x = p ? p.tx : m.x, z = p ? p.tz : m.z, d = Math.hypot(x - player.pos.x, z - player.pos.z);
   if (d > HEAR_MAX || isHidden(m.name)) return;
@@ -3684,7 +3697,7 @@ function onChat(m) {
   const text = clarity >= 1 ? m.text : [...m.text].map(ch => ch !== ' ' && Math.random() > clarity * .9 + .1 ? '·' : ch).join('');
   chatLine(`<b style="color:hsl(${hashStr(m.name) % 360},75%,74%)">${esc(m.name)}</b> ${esc(text)}`, .45 + .55 * clarity);
   if (p) bubble(p.av.root, text.length > 42 ? text.slice(0, 40) + '…' : text, 5000, 2.45);
-  if (AU.ctx && settings.sound) tone(880, 1100, .12, .02);
+  chatSound('msg', clarity);
 }
 function sendChat() {
   const inp = $('chatIn'), text = inp.value.trim().slice(0, 200); inp.value = '';
@@ -3701,17 +3714,23 @@ function toggleHidden(name) {
   chatSys(isHidden(name) ? `${name} est masqué : vous ne le voyez et ne l'entendez plus.` : `${name} est de nouveau visible.`);
   renderOnline();
 }
+function voiceState(p) {
+  const st = p.pc && p.pc.connectionState;
+  if (!st || (!p.voice && !net.mic)) return '';
+  return st === 'connected' ? ' <small title="Voix connectée">🔊</small>' : st === 'failed' ? ' <small title="La voix ne passe pas entre vos deux réseaux">⚠️</small>' : ' <small title="Connexion de la voix…">…</small>';
+}
 function renderOnline() {
   const n = net.players.size + (net.id ? 1 : 0);
   $('online').classList.toggle('hidden', !net.id);
   $('onlineCount').textContent = `${n} en ligne`;
   $('onlineList').innerHTML = (net.id ? `<li><b>${esc(net.name)}</b> (vous)${net.mic ? ' 🎤' : ''}</li>` : '') +
-    [...net.players.values()].map(p => `<li class="${isHidden(p.name) ? 'muted' : ''}"><span>${esc(p.name)}${p.voice ? ' 🎤' : ''}</span><button class="hide" data-name="${esc(p.name)}">${isHidden(p.name) ? 'Afficher' : 'Masquer'}</button></li>`).join('');
+    [...net.players.values()].map(p => `<li class="${isHidden(p.name) ? 'muted' : ''}"><span>${esc(p.name)}${p.voice ? ' 🎤' : ''}${voiceState(p)}</span><button class="hide" data-name="${esc(p.name)}">${isHidden(p.name) ? 'Afficher' : 'Masquer'}</button></li>`).join('');
 }
 /* --- voix en pair-à-pair (WebRTC), négociation « polie » pour éviter les collisions --- */
 function ensurePeer(id) {
   const p = net.players.get(id); if (!p) return null; if (p.pc) return p.pc;
-  const pc = p.pc = new RTCPeerConnection({ iceServers:ICE }); p.polite = Number(net.id) > Number(id); p.making = false; p.ignore = false;
+  const pc = p.pc = new RTCPeerConnection({ iceServers:net.ice || ICE });
+  pc.onconnectionstatechange = () => { renderOnline(); if (pc.connectionState === 'failed' && !p.warned) { p.warned = true; chatSys(`La voix avec ${p.name} ne passe pas : un des deux réseaux bloque les connexions directes${net.turn ? '' : ' (aucun relais TURN configuré)'}.`); } }; p.polite = Number(net.id) > Number(id); p.making = false; p.ignore = false;
   pc.onicecandidate = e => { if (e.candidate) netSend({ t:'signal', to:id, data:{ cand:e.candidate } }); };
   pc.onnegotiationneeded = async () => { try { p.making = true; await pc.setLocalDescription(); netSend({ t:'signal', to:id, data:{ desc:pc.localDescription } }); } catch {} finally { p.making = false; } };
   pc.ontrack = e => attachVoice(p, e.streams[0] || new MediaStream([e.track]));
@@ -3729,13 +3748,20 @@ async function onSignal(from, d) {
     } else if (d.cand) { try { await pc.addIceCandidate(d.cand); } catch (e) { if (!p.ignore) throw e; } }
   } catch (e) { console.warn('voix :', e); }
 }
+function voiceBus() {   // la voix des visiteurs suit le volume général, même si l'ambiance sonore est coupée
+  if (!AU.voice) { AU.voice = AU.ctx.createGain(); AU.voice.connect(AU.ctx.destination); }
+  AU.voice.gain.value = settings.volume; return AU.voice;
+}
 function attachVoice(p, stream) {
-  if (!AU.ctx || p.stream === stream) return; p.stream = stream;
+  if (p.stream === stream && p.src) return; p.stream = stream;
+  if (!AU.ctx) initAudio();
+  if (!AU.ctx) return;
+  if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {});
   if (!p.audioEl) { p.audioEl = new Audio(); p.audioEl.muted = true; }   // Chrome : le flux doit être « lu » pour arriver dans Web Audio
   p.audioEl.srcObject = stream; p.audioEl.play().catch(() => {});
   if (p.src) p.src.disconnect();
   p.src = AU.ctx.createMediaStreamSource(stream); p.gain = p.gain || AU.ctx.createGain(); p.pan = p.pan || AU.ctx.createStereoPanner();
-  p.gain.gain.value = 0; p.src.connect(p.gain).connect(p.pan).connect(AU.master);
+  p.gain.gain.value = 0; p.src.connect(p.gain).connect(p.pan).connect(voiceBus());
 }
 async function toggleMic() {
   if (net.mic) {
@@ -3750,11 +3776,30 @@ async function toggleMic() {
     netSend({ t:'voice', on:true });
     toast('Micro activé', 'Les visiteurs proches vous entendent, de moins en moins en s’éloignant.', 3600);
   }
-  $('micBtn').textContent = net.mic ? '🎤 Micro activé' : '🎤 Activer le micro'; $('micBtn').classList.toggle('on', !!net.mic); renderOnline();
+  chatSound('mic', net.mic ? 1 : 0);
+  $('micBtn').textContent = net.mic ? '🎤 Micro activé (V)' : '🎤 Activer le micro (V)'; $('micBtn').classList.toggle('on', !!net.mic); renderOnline();
 }
 $('micBtn').addEventListener('click', toggleMic);
+/* Tab : libère la souris (sans ouvrir la pause) pour cliquer sur le chat ou le micro ; Tab ou Entrée après un message : retour au jeu */
+let freeByKey = false;
+function setFreeMouse(on) {
+  if (on === freeByKey || isTouch) return;
+  freeByKey = on;
+  if (on) {
+    dragMode = true; suppressPause = true; keys.clear();
+    if (document.pointerLockElement) document.exitPointerLock();
+    $('crosshair').classList.add('hidden'); $('chat').classList.add('recent');
+    if (net.id) $('chatIn').focus();
+    toast('Souris libre', 'Écrivez dans le chat, cliquez sur le micro… Tab pour revenir au jeu.', 2600);
+  } else {
+    dragMode = false; $('chatIn').blur(); $('crosshair').classList.remove('hidden'); requestLock();
+  }
+}
 $('chatSend').addEventListener('click', () => { sendChat(); $('chatIn').focus(); });
-$('chatIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { sendChat(); $('chatIn').blur(); } if (e.key === 'Escape') { $('chatIn').value = ''; $('chatIn').blur(); } });
+$('chatIn').addEventListener('keydown', e => { e.stopPropagation();
+  if (e.key === 'Enter') { sendChat(); $('chatIn').blur(); if (freeByKey) setFreeMouse(false); }
+  if (e.key === 'Escape') { $('chatIn').value = ''; $('chatIn').blur(); if (freeByKey) setFreeMouse(false); }
+  if (e.key === 'Tab') { e.preventDefault(); $('chatIn').blur(); if (freeByKey) setFreeMouse(false); } });
 $('onlineCount').addEventListener('click', () => $('online').classList.toggle('open'));
 $('onlineList').addEventListener('click', e => { const b = e.target.closest('button.hide'); if (b) toggleHidden(b.dataset.name); });
 $('pseudo').value = localStorage.getItem('novi-pseudo') || '';
@@ -3824,7 +3869,7 @@ function flyBy() {
   camera.lookAt(flyLook);
 }
 // crochet de test (sans effet en jeu)
-window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, get quality() { return qApplied; }, get stats() { return stats; },
+window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, get quality() { return qApplied; }, net, toggleMic, get stats() { return stats; },
   start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); } };
 function finishLoading() {
   setLoad('Préparation des matériaux…');

@@ -37,3 +37,15 @@ Pendant ce temps la ville fonctionne en solo, le chat se connecte ensuite tout s
 
 La voix fonctionne en https (c'est le cas sur Vercel). Elle relie les visiteurs en pair-à-pair via le serveur STUN de Google ;
 sur certains réseaux d'entreprise très fermés, elle peut ne pas passer (il faudrait alors un serveur TURN). Le chat écrit marche partout.
+
+## Relais TURN pour la voix (recommandé)
+
+Sans relais, deux visiteurs sur des réseaux fermés (4G, réseau d'entreprise, certaines box) ne s'entendent pas :
+la liste « en ligne » affiche alors ⚠️ à côté du visiteur. Le chat écrit marche toujours.
+
+Option gratuite : **Cloudflare Realtime TURN** (1 To/mois offert).
+1. Tableau de bord Cloudflare → Realtime → TURN Server → créer une clé.
+2. Noter le **Turn Token ID** et l'**API Token** affichés.
+3. Sur Render, service `ville-novi` → Environment → ajouter `CF_TURN_KEY_ID` et `CF_TURN_API_TOKEN`.
+
+Autre serveur TURN : variables `TURN_URLS` (séparées par des virgules), `TURN_USERNAME`, `TURN_CREDENTIAL`.

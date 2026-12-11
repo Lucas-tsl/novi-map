@@ -48,6 +48,27 @@ function cleanName(raw) {
   return out;
 }
 
+/* Relais TURN pour la voix : sans lui, deux visiteurs sur des réseaux fermés (4G, entreprise) ne s'entendent pas.
+   Option 1 : Cloudflare Realtime TURN (gratuit jusqu'à 1 To/mois) → CF_TURN_KEY_ID + CF_TURN_API_TOKEN
+   Option 2 : n'importe quel serveur TURN → TURN_URLS (séparées par des virgules) + TURN_USERNAME + TURN_CREDENTIAL */
+const STUN = { urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] };
+let iceCache = { list:null, until:0 };
+async function iceServers() {
+  if (iceCache.list && Date.now() < iceCache.until) return iceCache.list;
+  let list = [STUN];
+  try {
+    if (process.env.CF_TURN_KEY_ID && process.env.CF_TURN_API_TOKEN) {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${process.env.CF_TURN_KEY_ID}/credentials/generate-ice-servers`, {
+        method:'POST', headers:{ Authorization:`Bearer ${process.env.CF_TURN_API_TOKEN}`, 'Content-Type':'application/json' }, body:JSON.stringify({ ttl:86400 }) });
+      if (r.ok) { const d = await r.json(); list = [STUN, ...[].concat(d.iceServers || [])]; }
+      else console.warn('TURN Cloudflare : réponse', r.status);
+    } else if (process.env.TURN_URLS) {
+      list = [STUN, { urls:process.env.TURN_URLS.split(',').map(u => u.trim()).filter(Boolean), username:process.env.TURN_USERNAME, credential:process.env.TURN_CREDENTIAL }];
+    }
+  } catch (e) { console.warn('TURN :', e.message); }
+  iceCache = { list, until:Date.now() + (list.length > 1 ? 12 * 3600e3 : 600e3) };   // identifiants valables 24 h : renouvelés toutes les 12 h
+  return list;
+}
 const perIp = new Map();
 const sys = (c, text) => send(c.ws, { t:'sys', text });
 wss.on('connection', (ws, req) => {
@@ -60,13 +81,15 @@ wss.on('connection', (ws, req) => {
   const c = { id:String(nextId++), name:null, x:0, z:6, gy:0, yaw:0, seat:0, voice:false, alive:true, ws,
     lastChat:0, burst:[], lastText:'', repeats:0, strikes:[], mutedUntil:0, signals:[] };
   ws.on('pong', () => { c.alive = true; });
-  ws.on('message', raw => {
+  ws.on('message', async raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
     if (!c.name) {
       if (m.t !== 'hello') return;
       c.name = cleanName(m.name);
-      send(ws, { t:'welcome', id:c.id, name:c.name, players:[...clients.values()].map(pub) });
+      const ice = await iceServers();
+      if (ws.readyState !== 1 || clients.has(c.id)) return;
+      send(ws, { t:'welcome', id:c.id, name:c.name, players:[...clients.values()].map(pub), ice });
       clients.set(c.id, c);
       broadcast({ t:'join', ...pub(c) }, c);
       return;

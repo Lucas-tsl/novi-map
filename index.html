@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<!-- Serveur du chat multijoueur. Vide = même adresse que la page (npm start en local).
-     Sur Vercel, mettre l'adresse du serveur Node hébergé ailleurs, ex. wss://ville-novi.onrender.com/ws -->
-<meta name="novi-ws" content="">
+<!-- Serveur du chat multijoueur, utilisé quand la page est hébergée ailleurs (Vercel, portfolio).
+     En local (npm start) et sur Render, la page parle au serveur qui la sert. -->
+<meta name="novi-ws" content="wss://ville-novi.onrender.com/ws">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Ville Groupe Novi — prototype 3D</title>
 <meta name="claude:search" content="Prototype de jeu 3D jouable dans le navigateur : une petite ville avec une fontaine et quatre boutiques de marques de cosmétiques, parfums et nutrition. On se déplace à la première personne au clavier (ZQSD ou WASD) et à la souris, on entre dans les magasins et on prend des produits sur les étagères. Chaque produit s'inspecte en 3D, en verre réaliste, avec ses notes, conseils, composition et recyclage. Mains en vue subjective : on ouvre les bouchons, on vaporise le parfum, on verse les huiles et on ouvre les coffrets. Quiz parfum, jour/nuit, Noël, mini-carte. Style pastel, façon visite virtuelle de magasin.">
@@ -3597,7 +3597,9 @@ function netConnect(name) {
   if (location.protocol === 'file:' || !('WebSocket' in window)) return;
   net.name = name;
   const cfg = (document.querySelector('meta[name="novi-ws"]') || {}).content || '';
-  const url = cfg.trim() || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  const own = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  const servedByNode = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.hostname.endsWith('.onrender.com');
+  const url = servedByNode || !cfg.trim() ? own : cfg.trim();
   let ws; try { ws = new WebSocket(url); } catch { return; }
   net.ws = ws;
   ws.onopen = () => { net.opened = true; ws.send(JSON.stringify({ t:'hello', name })); };

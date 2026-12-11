@@ -31,7 +31,9 @@ const server = http.createServer((req, res) => {
 });
 
 const wss = new WebSocketServer({ server, path:'/ws', maxPayload:32 * 1024,
-  verifyClient:({ origin }) => !ALLOWED.length || ALLOWED.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin || '') });
+  // accepté : les sites autorisés, la page servie par ce serveur lui-même, et localhost pour le développement
+  verifyClient:({ origin, req }) => !ALLOWED.length || ALLOWED.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin || '')
+    || (origin || '').replace(/^https?:\/\//, '') === req.headers.host });
 const clients = new Map();
 let nextId = 1;
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };

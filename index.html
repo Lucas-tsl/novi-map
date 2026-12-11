@@ -141,6 +141,36 @@
   #chatSend, #micBtn { appearance:none; border:0; border-radius:9px; background:rgba(20,18,16,.7); color:#fff; font:600 12px system-ui, sans-serif; padding:7px 10px; cursor:pointer; }
   #micBtn { justify-self:start; }
   #micBtn.on { background:#c0262d; }
+  .overlay.hero { background:linear-gradient(100deg, rgba(8,12,26,.68) 0%, rgba(8,12,26,.3) 46%, rgba(8,12,26,0) 72%); backdrop-filter:none; -webkit-backdrop-filter:none; justify-content:space-between; gap:5vw; padding:5vh 6vw; overflow:auto; }
+  .heroTitle { color:#fff; max-width:560px; text-shadow:0 2px 24px rgba(0,0,0,.35); }
+  .heroTitle > * { opacity:0; animation:heroIn .9s cubic-bezier(.2,.7,.2,1) forwards; }
+  .heroTitle > :nth-child(2) { animation-delay:.15s; } .heroTitle > :nth-child(3) { animation-delay:.35s; } .heroTitle > :nth-child(4) { animation-delay:.5s; } .heroTitle > :nth-child(5) { animation-delay:.65s; }
+  @keyframes heroIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+  .kicker { text-transform:uppercase; letter-spacing:.18em; font:700 12px system-ui, sans-serif; color:#ffd98a; margin:0 0 10px; }
+  .kicker.dark { color:#a85d3a; }
+  .heroTitle h1 { font:700 clamp(40px, 6.2vw, 76px)/1.02 Georgia, 'Times New Roman', serif; margin:0 0 18px; letter-spacing:-.02em;
+    background:linear-gradient(180deg, #ffffff 30%, #ffe2b0); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 18px rgba(0,0,0,.35)); }
+  .heroTitle .tag { font-size:17px; line-height:1.55; color:rgba(255,255,255,.9); margin:0 0 6px; max-width:470px; }
+  .heroTitle .chips { margin:20px 0 22px; }
+  .ghost { appearance:none; border:1.5px solid rgba(255,255,255,.7); background:rgba(255,255,255,.08); color:#fff; font:600 14px system-ui, sans-serif; padding:10px 18px; border-radius:999px; cursor:pointer; backdrop-filter:blur(6px); }
+  .ghost:hover { background:rgba(255,255,255,.2); }
+  .heroCard { max-width:420px; background:rgba(251,248,243,.93); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); opacity:0; animation:heroIn .9s .4s cubic-bezier(.2,.7,.2,1) forwards; }
+  .heroCard h2 { margin:0 0 10px; font-size:20px; }
+  .setDetails { margin:6px 0 14px; }
+  .setDetails summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); padding:6px 0; }
+  .aboutCard { max-width:600px; }
+  .aboutCard h4 { margin:16px 0 8px; }
+  .techs { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; font-size:13px; color:var(--muted); }
+  .techs b { color:var(--ink); }
+  .aboutBtns { display:flex; gap:10px; margin-top:18px; }
+  .aboutBtns .btn { text-align:center; text-decoration:none; }
+  .btn.light { background:#e9e2d7; color:var(--ink); }
+  .btn.light:hover { background:#ddd4c6; }
+  @media (max-width:820px) {
+    .overlay.hero { flex-direction:column; justify-content:flex-start; align-items:stretch; padding:28px 18px; background:linear-gradient(180deg, rgba(8,12,26,.72), rgba(8,12,26,.35) 45%, rgba(8,12,26,.15)); }
+    .heroCard { max-width:none; max-height:none; overflow:visible; }
+    .techs { grid-template-columns:1fr; }
+  }
   .srow select { width:100%; font-size:13px; padding:6px; border-radius:8px; border:1px solid #cfc5b6; background:#fff; }
   #insActions { position:absolute; left:50%; bottom:74px; transform:translateX(-50%); display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:min(94vw,640px); }
   .abtn { appearance:none; border:0; background:rgba(251,248,243,.95); color:var(--ink); font:600 14px system-ui, sans-serif; padding:11px 16px; border-radius:12px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.25); display:flex; gap:8px; align-items:center; }
@@ -191,11 +221,16 @@
   }
 </script>
 
-<div id="start" class="overlay hidden">
-  <div class="card">
-    <h1>La ville du Groupe Novi</h1>
-    <p>Promenez-vous dans une petite ville et entrez dans les boutiques des quatre marques. Approchez-vous d'un produit pour le prendre en main.</p>
+<div id="start" class="overlay hero hidden">
+  <div class="heroTitle">
+    <p class="kicker">Visite virtuelle en 3D · seul ou à plusieurs</p>
+    <h1>La ville<br>du Groupe Novi</h1>
+    <p class="tag">Promenez-vous sur la place, entrez dans les boutiques des quatre marques, prenez leurs vrais produits en main et croisez les autres visiteurs.</p>
     <div class="chips" id="chips"></div>
+    <button class="ghost" id="aboutBtn">À propos du projet</button>
+  </div>
+  <div class="card heroCard">
+    <h2>Avant d'entrer</h2>
     <div class="keys" id="keysDesktop">
       <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Se déplacer (ou W A S D / flèches)</span>
       <span><kbd>Souris</kbd></span><span>Regarder autour</span>
@@ -211,9 +246,9 @@
     <label class="pseudoRow"><span>Votre pseudo <small>(pas de nom ni prénom, juste un pseudo)</small></span>
       <input id="pseudo" maxlength="16" autocomplete="off" spellcheck="false" placeholder="ex. Flocon42">
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
-    <div class="settings" data-settings></div>
+    <details class="setDetails"><summary>Réglages (qualité, son, commandes…)</summary><div class="settings" data-settings></div></details>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.2 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.3 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -222,6 +257,27 @@
   <div id="chatLog"></div>
   <div class="chatRow"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Entrée pour écrire aux visiteurs proches…"><button id="chatSend">Envoyer</button></div>
   <button id="micBtn">🎤 Activer le micro</button>
+</div>
+<div id="about" class="overlay hidden">
+  <div class="card aboutCard">
+    <p class="kicker dark">À propos</p>
+    <h1>La ville du Groupe Novi</h1>
+    <p>Projet réalisé par <b>Lucas Troteseil</b> : une visite virtuelle en 3D des boutiques du Groupe Novi, jouable directement dans le navigateur, sur ordinateur comme sur téléphone, seul ou avec les autres visiteurs.</p>
+    <p>Tout est construit par le code : bâtiments, personnages, animaux, décors de Noël, musiques et bruitages. Aucun modèle 3D ni fichier son n'est importé ; seules les photos et logos des produits sont des images.</p>
+    <h4>Technologies</h4>
+    <div class="techs">
+      <span><b>Three.js</b> · rendu 3D WebGL</span>
+      <span><b>JavaScript</b> · modules ES, sans framework</span>
+      <span><b>Web Audio API</b> · musiques et sons synthétisés</span>
+      <span><b>Web Speech API</b> · voix des vendeurs</span>
+      <span><b>Node.js + WebSocket</b> · multijoueur en temps réel</span>
+      <span><b>WebRTC</b> · chat vocal de proximité</span>
+      <span><b>Canvas 2D</b> · textures générées par le code</span>
+      <span><b>GLSL</b> · ciel, lueur nocturne, fumée</span>
+    </div>
+    <div class="aboutBtns"><a class="btn" href="https://lucas-troteseil.fr" target="_blank" rel="noopener">Voir mon portfolio</a><button class="btn light" id="aboutClose">Fermer</button></div>
+    <p class="note">Les marques, logos et photos de produits appartiennent à leurs propriétaires respectifs. Prototype de démonstration.</p>
+  </div>
 </div>
 <div id="pause" class="overlay hidden">
   <div class="card" style="max-width:440px;text-align:center">
@@ -235,6 +291,7 @@
       <p class="note" id="statsNote">Enregistrées dans ce navigateur. Sur le portfolio, des compteurs anonymes sont aussi regroupés pour tous les visiteurs.</p>
     </details>
     <button class="btn" id="resume" style="margin-top:12px">Reprendre</button>
+    <button class="mini" id="aboutBtn2" style="margin-top:10px">À propos du projet</button>
   </div>
 </div>
 
@@ -242,7 +299,7 @@
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
 <div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.2</div>
+<div id="badge" class="hidden">Prototype v1.3</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -1012,8 +1069,33 @@ function textureFrom(w, h, draw, rep) {
 /* ---------- Personnages : jambes et bras articulés ---------- */
 const SKINS = ['#f1d3bd', '#e8c3a4', '#c99a76', '#8d5f43', '#6b4430'], HAIRS = ['#2b1d14', '#4a3426', '#8a5a35', '#c9a46a', '#1a1a1a', '#9a9a9a'];
 const COATS = ['#8c2f39', '#2f4b7c', '#3d6b4f', '#6a4c93', '#c97b2a', '#37474f', '#b0413e', '#4b6f8a', '#7a5a3c'];
+/* visage peint sur une calotte devant la tête : yeux brillants, sourcils, joues roses, bouche (sourire, rire, « oh ») */
+const faceMats = new Map();
+function faceMat(mouth = 'smile', lashes = false) {
+  const key = mouth + lashes;
+  if (faceMats.has(key)) return faceMats.get(key);
+  const t = textureFrom(256, 192, (x, w, h) => {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,120,130,.32)'; [-70, 70].forEach(dx => { x.beginPath(); x.ellipse(128 + dx, 124, 17, 12, 0, 0, 7); x.fill(); });
+    [-46, 46].forEach(dx => {
+      const cx = 128 + dx, cy = 90;
+      x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(cx, cy, 14, 16, 0, 0, 7); x.fill();
+      x.fillStyle = '#3a2618'; x.beginPath(); x.arc(cx, cy + 2, 10, 0, 7); x.fill();
+      x.fillStyle = '#120c08'; x.beginPath(); x.arc(cx, cy + 2, 5.5, 0, 7); x.fill();
+      x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx - 3.5, cy - 3, 3.6, 0, 7); x.fill(); x.beginPath(); x.arc(cx + 4, cy + 5, 1.6, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(40,26,18,.85)'; x.lineCap = 'round'; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy + 22, 34, -Math.PI * .68, -Math.PI * .32); x.stroke();   // sourcil
+      if (lashes) { x.lineWidth = 3; const o = Math.sign(dx); [0, 1].forEach(k => { x.beginPath(); x.moveTo(cx + o * (9 + k * 4), cy - 12 + k * 4); x.lineTo(cx + o * (15 + k * 5), cy - 17 + k * 5); x.stroke(); }); }
+    });
+    x.strokeStyle = '#7a2e2a'; x.fillStyle = '#7a2e2a'; x.lineWidth = 5; x.lineCap = 'round';
+    if (mouth === 'smile') { x.beginPath(); x.arc(128, 128, 20, Math.PI * .18, Math.PI * .82); x.stroke(); }
+    else if (mouth === 'open') { x.beginPath(); x.moveTo(108, 138); x.quadraticCurveTo(128, 168, 148, 138); x.closePath(); x.fill(); x.fillStyle = '#ff8f8f'; x.beginPath(); x.ellipse(128, 152, 8, 5, 0, 0, 7); x.fill(); }
+    else { x.beginPath(); x.ellipse(128, 146, 7, 9, 0, 0, 7); x.fill(); }
+  });
+  const m = new THREE.MeshStandardMaterial({ map:t, transparent:true, depthWrite:false, roughness:.7, polygonOffset:true, polygonOffsetFactor:-1 });
+  faceMats.set(key, m); return m;
+}
 function person(o = {}) {
-  const { coat = '#2f4b7c', skin = '#e8c3a4', hair = '#4a3426', pants = '#2c2c34', apron = null, santa = false, skirt = false, scarf = null } = o;
+  const { coat = '#2f4b7c', skin = '#e8c3a4', hair = '#4a3426', pants = '#2c2c34', apron = null, santa = false, skirt = false, scarf = null, hairStyle = 0, mouth = 'smile', lashes = false } = o;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const M = c => mat(c, { roughness:.8 });
   const legs = [-.1, .1].map(x => {
@@ -1029,12 +1111,17 @@ function person(o = {}) {
   if (apron) mesh(geo('box', .34, .55, .02), M(apron), 0, 1.0, .152, body);
   if (scarf) mesh(new THREE.TorusGeometry(.12, .045, 6, 14), M(scarf), 0, 1.55, 0, body).rotation.x = Math.PI / 2;
   mesh(geo('sph', .15, 18, 14), M(skin), 0, 1.74, 0, body);
-  mesh(geo('sph', .158, 18, 12, 0, Math.PI * 2, 0, Math.PI * .55), M(hair), 0, 1.755, -.014, body);
-  [-.05, .05].forEach(ex => mesh(geo('sph', .02, 6, 6), mat('#222'), ex, 1.75, .138, body));
+  mesh(geo('sph', .158, 18, 12, 0, Math.PI * 2, 0, Math.PI * .55), M(hair), 0, 1.755, -.014, body).rotation.x = -.42;   // calotte inclinée : dégage le front, couvre la nuque
+  mesh(geo('sph', .153, 20, 14, Math.PI / 2 - .9, 1.8, Math.PI / 2 - .75, 1.5), faceMat(mouth, lashes), 0, 1.74, 0, body);   // visage
+  mesh(geo('sph', .028, 8, 6), M(skin), 0, 1.712, .148, body);                                                                  // nez
+  if (hairStyle === 1) { const l = mesh(geo('cap', .12, .2, 4, 10), M(hair), 0, 1.6, -.075, body); l.scale.set(1.12, 1, .7); }    // cheveux longs
+  else if (hairStyle === 2 && !santa) mesh(geo('sph', .072, 10, 8), M(hair), 0, 1.9, -.075, body);                             // chignon
+  else if (hairStyle === 3 && !santa) mesh(geo('sph', .1, 12, 8), M(hair), .02, 1.86, .05, body).scale.set(1.25, .5, .9);      // mèche
   const arms = [-1, 1].map(sd => {
     const sh = new THREE.Group(); sh.position.set(sd * .25, 1.47, 0); body.add(sh);
     mesh(geo('cap', .062, .44, 4, 10), M(coat), 0, -.27, 0, sh);
-    mesh(geo('sph', .058, 10, 8), M(skin), 0, -.56, 0, sh);
+    mesh(geo('sph', .058, 10, 8), M(skin), 0, -.565, 0, sh).scale.set(.9, 1.2, .78);   // main en moufle
+    mesh(geo('sph', .025, 8, 6), M(skin), 0, -.54, .045, sh);                         // pouce
     sh.rotation.z = sd * .08; return sh;
   });
   if (santa) {
@@ -1046,7 +1133,8 @@ function person(o = {}) {
   return { root, body, legs, arms };
 }
 function randomPerson(i, extra = {}) {
-  return person({ coat:COATS[i % COATS.length], skin:SKINS[(i * 3) % SKINS.length], hair:HAIRS[(i * 5) % HAIRS.length], skirt:i % 3 === 1, pants:i % 4 === 2 ? '#4a4038' : '#2c2c34', scarf:i % 2 ? ['#c0262d', '#f2c14e', '#ffffff', '#2f6b3a'][i % 4] : null, ...extra });
+  return person({ coat:COATS[i % COATS.length], skin:SKINS[(i * 3) % SKINS.length], hair:HAIRS[(i * 5) % HAIRS.length], skirt:i % 3 === 1, pants:i % 4 === 2 ? '#4a4038' : '#2c2c34', scarf:i % 2 ? ['#c0262d', '#f2c14e', '#ffffff', '#2f6b3a'][i % 4] : null,
+    hairStyle:i % 3 === 1 ? [1, 2][(i >> 1) % 2] : [0, 3][(i >> 2) % 2], mouth:['smile', 'open', 'smile', 'o', 'smile'][i % 5], lashes:i % 3 === 1, ...extra });
 }
 function walkPose(p, ph, amp = 1) {
   const s = Math.sin(ph);
@@ -2313,7 +2401,7 @@ const skyDome = (() => {
     fragmentShader:`uniform vec3 top, horizon, sunCol, sunDir; uniform float glow; varying vec3 vD;
       void main(){ float h = clamp(vD.y, 0., 1.); vec3 c = mix(horizon, top, pow(h, .38));
         float s = max(dot(normalize(vD), sunDir), 0.); c += sunCol * (pow(s, 600.) * 1.6 + pow(s, 12.) * .22) * glow;
-        c = mix(c, horizon, smoothstep(.0, -.08, vD.y));
+        c = mix(c, horizon, 1. - smoothstep(-.08, .0, vD.y));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -2454,9 +2542,9 @@ const AU = { ctx:null, outdoor:1 };
    Auto choisit selon l'appareil, puis baisse d'un cran si le jeu rame (moins de 30 images/s). */
 const Q_NAME = { low:'Basse', medium:'Moyenne', high:'Haute' };
 const Q = {
-  low:    { ratio:1,    shadow:0,    far:85,  fog:[28, 78],  snow:450,  lights:false },
-  medium: { ratio:1.35, shadow:1536, far:140, fog:[40, 100], snow:900,  lights:true },
-  high:   { ratio:1.75, shadow:3072, far:200, fog:[45, 110], snow:1400, lights:true },
+  low:    { ratio:1,    shadow:0,    far:85,  fog:[28, 78],  snow:450,  lights:false, bloom:false },
+  medium: { ratio:1.35, shadow:1536, far:140, fog:[40, 100], snow:900,  lights:true,  bloom:false },
+  high:   { ratio:1.75, shadow:3072, far:200, fog:[45, 110], snow:1400, lights:true,  bloom:true },
 };
 let qAuto = isTouch || Math.min(innerWidth, innerHeight) < 600 ? 'low' : (navigator.hardwareConcurrency || 4) <= 4 ? 'medium' : 'high';
 let qApplied = null;
@@ -2488,6 +2576,105 @@ function watchQuality(dt) {   // mode Auto : si le jeu rame pendant 4 s, on bais
   if (qWatch.t < 4) return;
   const fps = qWatch.n / qWatch.t; qWatch.t = qWatch.n = 0;
   if (fps < 30) { qAuto = qAuto === 'high' ? 'medium' : 'low'; applyQuality(); qWatch.grace = 3; toast('Qualité ajustée', `Affichage passé en qualité ${Q_NAME[qAuto].toLowerCase()} pour rester fluide.`, 3200); }
+}
+/* ---------- Lueur nocturne (qualité Haute) : guirlandes, lanternes et vitrines diffusent un halo doux ----------
+   La scène est rendue dans une texture, on en extrait les zones très lumineuses, on les floute sur deux échelles
+   puis on les ajoute à l'image avant le rendu final des couleurs. */
+const bloom = (() => {
+  const qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; qs.add(quad);
+  const V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+  const sm = (u, f, tm = false) => new THREE.ShaderMaterial({ uniforms:u, vertexShader:V, fragmentShader:f, depthTest:false, depthWrite:false, toneMapped:tm });
+  const bright = sm({ t:{ value:null }, thr:{ value:.95 } }, `uniform sampler2D t; uniform float thr; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(thr, thr + .8, l), 1.); }`);
+  const blur = sm({ t:{ value:null }, d:{ value:new THREE.Vector2() } }, `uniform sampler2D t; uniform vec2 d; varying vec2 vUv;
+    void main(){ vec2 o1 = d * 1.3846153846, o2 = d * 3.2307692308;
+      vec3 c = texture2D(t, vUv).rgb * .2270270270 + (texture2D(t, vUv + o1).rgb + texture2D(t, vUv - o1).rgb) * .3162162162 + (texture2D(t, vUv + o2).rgb + texture2D(t, vUv - o2).rgb) * .0702702703;
+      gl_FragColor = vec4(c, 1.); }`);
+  const comp = sm({ tS:{ value:null }, tA:{ value:null }, tB:{ value:null }, k:{ value:0 } }, `uniform sampler2D tS, tA, tB; uniform float k; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(tS, vUv).rgb + k * (texture2D(tA, vUv).rgb * .55 + texture2D(tB, vUv).rgb * 1.1);
+      gl_FragColor = vec4(c, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`, true);
+  const HF = { type:THREE.HalfFloatType, depthBuffer:false };
+  let main = null, rt = [], w = 0, h = 0;
+  const vs = new THREE.Vector2();
+  function fit() {
+    renderer.getDrawingBufferSize(vs); if (vs.x === w && vs.y === h && main) return; w = vs.x; h = vs.y;
+    if (main) { main.dispose(); rt.forEach(r => r.dispose()); }
+    main = new THREE.WebGLRenderTarget(w, h, { type:THREE.HalfFloatType, samples:4 });
+    const h2 = [w >> 1, h >> 1], h4 = [w >> 2, h >> 2];
+    rt = [h2, h2, h4, h4].map(([a, b]) => new THREE.WebGLRenderTarget(Math.max(1, a), Math.max(1, b), HF));
+  }
+  function pass(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(qs, qc); }
+  function blurPair(src, a, b, scale) {
+    blur.uniforms.t.value = src.texture; blur.uniforms.d.value.set(scale / a.width, 0); pass(blur, a);
+    blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(0, scale / a.height); pass(blur, b);
+  }
+  return {
+    render(k) {
+      fit();
+      renderer.setRenderTarget(main); renderer.render(scene, camera);
+      bright.uniforms.t.value = main.texture; pass(bright, rt[0]);
+      blurPair(rt[0], rt[1], rt[0], 1);            // halo serré (demi-résolution)
+      blurPair(rt[0], rt[2], rt[3], 1.6);          // halo large (quart de résolution)
+      blurPair(rt[3], rt[2], rt[3], 2.4);
+      Object.assign(comp.uniforms, {}); comp.uniforms.tS.value = main.texture; comp.uniforms.tA.value = rt[0].texture; comp.uniforms.tB.value = rt[3].texture; comp.uniforms.k.value = k;
+      pass(comp, null);
+    },
+  };
+})();
+function renderMain() {
+  const q = qApplied && Q[qApplied], k = q && q.bloom ? smooth(.15, .85, nightAmount()) : 0;
+  if (k > .01) bloom.render(k); else renderer.render(scene, camera);
+}
+
+/* ---------- Ciel vivant : nuages qui tournent lentement autour de la ville, fumée des cheminées ---------- */
+const clouds = (() => {
+  const N = 11, P = 7, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color:'#ffffff', emissive:'#b9c6d8', flatShading:true, fog:false }), N * P);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let c = 0, k = 0; c < N; c++) {
+    const a = c / N * Math.PI * 2 + rnd() * .4, r = 46 + rnd() * 22, y = 30 + rnd() * 10, big = 1 + rnd() * .6;
+    for (let i = 0; i < P; i++, k++) {
+      const t = (i / (P - 1) - .5) * 2;
+      v.set(Math.cos(a) * r + t * 6 * big + (rnd() - .5) * 2, y + (1 - Math.abs(t)) * 2 * big + rnd(), Math.sin(a) * r + (rnd() - .5) * 5);
+      const s = (2.4 + (1 - Math.abs(t)) * 2.6 + rnd()) * big; sc.set(s, s * .62, s * .85);
+      q.setFromEuler(e.set(rnd(), rnd() * 6, rnd())); m.compose(v, q, sc); im.setMatrixAt(k, m);
+    }
+  }
+  const g = new THREE.Group(); g.add(im); scene.add(g); return g;
+})();
+const smoke = (() => {
+  const per = 18, n = chimneys.length * per, pos = new Float32Array(n * 3), size = new Float32Array(n), alpha = new Float32Array(n), age = new Float32Array(n);
+  for (let i = 0; i < n; i++) age[i] = (i % per) / per * 6;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); g.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ col:{ value:new THREE.Color('#e6e9ee') }, scale:{ value:500 } },
+    vertexShader:'attribute float aSize, aAlpha; varying float vA; uniform float scale; void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aSize * scale / -mv.z; gl_Position = projectionMatrix * mv; }',
+    fragmentShader:`uniform vec3 col; varying float vA; void main(){ float r = length(gl_PointCoord - .5); float a = (1. - smoothstep(.12, .5, r)) * vA; if (a < .01) discard; gl_FragColor = vec4(col, a);
+      #include <colorspace_fragment>
+    }` });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts);
+  return { pts, per, age, update(dt) {
+    const life = 6, wind = Math.sin(worldT * .05) * .5 + .7;
+    for (let i = 0; i < n; i++) {
+      const c = chimneys[(i / per) | 0]; age[i] = (age[i] + dt) % life; const u = age[i] / life;
+      pos[i * 3] = c.x + u * 2.4 * wind + Math.sin(age[i] * 1.3 + i) * .18; pos[i * 3 + 1] = c.y + u * 3.6; pos[i * 3 + 2] = c.z + u * .8 + Math.cos(age[i] + i) * .15;
+      size[i] = .45 + u * 1.9; alpha[i] = smooth(0, .12, u) * (1 - u) * .75;
+    }
+    g.attributes.position.needsUpdate = g.attributes.aSize.needsUpdate = g.attributes.aAlpha.needsUpdate = true;
+    m.uniforms.scale.value = renderer.domElement.height * camera.projectionMatrix.elements[5] * .5;
+  } };
+})();
+const smokeDay = new THREE.Color('#e6e9ee'), smokeNight = new THREE.Color('#4d5466'), cloudDay = new THREE.Color('#b9c6d8'), cloudNight = new THREE.Color('#10162a');
+function updateSkyLife(dt) {
+  clouds.rotation.y += dt * .006;
+  smoke.update(dt);
+  const n = nightAmount();
+  smoke.pts.material.uniforms.col.value.copy(smokeDay).lerp(smokeNight, n);
+  clouds.children[0].material.emissive.copy(cloudDay).lerp(cloudNight, n);
 }
 renderSettings(); applySettings();
 
@@ -3583,6 +3770,10 @@ $('go').addEventListener('click', () => {
   if (!net.ws) netConnect(pseudo);
 });
 $('resume').addEventListener('click', () => { $('pause').classList.add('hidden'); requestLock(); });
+const openAbout = () => $('about').classList.remove('hidden'), closeAbout = () => $('about').classList.add('hidden');
+$('aboutBtn').addEventListener('click', openAbout); $('aboutBtn2').addEventListener('click', openAbout); $('aboutClose').addEventListener('click', closeAbout);
+$('about').addEventListener('click', e => { if (e.target === $('about')) closeAbout(); });
+addEventListener('keydown', e => { if (e.code === 'Escape' && !$('about').classList.contains('hidden')) { closeAbout(); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -3612,15 +3803,23 @@ function frame() {
       if (locked) setTarget(pick(0, 0));
       else if (dragMode && !isTouch) setTarget(pick(pointerNDC.x, pointerNDC.y));
     } else {
-      const t = performance.now() * .00006;
-      camera.position.set(Math.sin(t) * 30, 14, Math.cos(t) * 30); camera.lookAt(0, 2, 0);
+      flyBy();
     }
-    updateAmbience(dt); updateGuide(dt); runTweens(dt); updateFx(dt); updateFpHand(dt);
+    updateAmbience(dt); updateSkyLife(dt); updateGuide(dt); runTweens(dt); updateFx(dt); updateFpHand(dt);
     spinning.forEach(h => h.rotation.y += dt * .6);
-    renderer.render(scene, camera);
+    renderMain();
     watchQuality(dt);
   }
   requestAnimationFrame(frame);
+}
+/* ---------- Survol de la ville derrière l'écran d'accueil : un tour en 75 s, avec des passages au ras de la place ---------- */
+const FLY = new THREE.CatmullRomCurve3([[0, 16, 37], [22, 12, 22], [10, 4.5, 9], [4, 2.8, -4], [-5, 3.2, -9], [-10, 5.5, -11], [-21, 12, -21], [-35, 17, -4], [-23, 14, 23], [-7, 15, 35]].map(p => new THREE.Vector3(...p)), true, 'centripetal');
+const flyLook = new THREE.Vector3(), flyMid = new THREE.Vector3(0, 2, 0);
+function flyBy() {
+  const u = (performance.now() / 75000) % 1;
+  FLY.getPointAt(u, camera.position);
+  FLY.getPointAt((u + .045) % 1, flyLook); flyLook.y = Math.max(1.2, flyLook.y - 3); flyLook.lerp(flyMid, .5);
+  camera.lookAt(flyLook);
 }
 // crochet de test (sans effet en jeu)
 window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, get quality() { return qApplied; }, get stats() { return stats; },

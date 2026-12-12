@@ -1,6 +1,6 @@
 {
   "name": "ville-groupe-novi",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "description": "Ville 3D du Groupe Novi : boutiques, multijoueur et chat de proximité",
   "main": "server.js",

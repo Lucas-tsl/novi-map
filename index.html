@@ -134,6 +134,15 @@
   #online li.talk .dot { box-shadow:0 0 0 3px rgba(76,217,100,.55), 0 0 12px #4cd964; transform:scale(1.25); }
   #online li.talk span { color:#a8f5b6; }
   #online.open ul { display:block; }
+  #netStatus { position:fixed; left:14px; bottom:52px; z-index:6; display:flex; align-items:center; gap:9px; max-width:min(360px, 80vw);
+    padding:9px 14px; border-radius:999px; background:rgba(14,17,28,.82); color:#e9e4da; font:500 13px/1.3 system-ui, sans-serif;
+    border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(8px); }
+  #netStatus i { width:9px; height:9px; border-radius:50%; background:#f2c14e; flex:none; animation:netPulse 1.1s ease-in-out infinite; }
+  #netStatus.down i { background:#e0685a; animation:none; }
+  #netStatus button { margin-left:4px; padding:4px 10px; border-radius:999px; border:0; background:#f2c14e; color:#1d1b19; font:600 12px system-ui, sans-serif; cursor:pointer; }
+  @keyframes netPulse { 50% { opacity:.3; transform:scale(.7); } }
+  @media (prefers-reduced-motion:reduce) { #netStatus i { animation:none; } }
+  body.touch #netStatus { left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 10px); }
   #chat { position:fixed; left:14px; bottom:52px; width:min(340px, 70vw); z-index:6; display:grid; gap:6px; }
   #chatLog { max-height:170px; overflow:auto; display:flex; flex-direction:column; gap:3px; opacity:.0; transition:opacity .4s; }
   #chat.recent #chatLog, #chat:focus-within #chatLog, #chat:hover #chatLog { opacity:1; }
@@ -452,11 +461,12 @@
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <button class="setOpen" id="setOpen" type="button">⚙ Paramètres <small>son, qualité, commandes, micro…</small></button>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.6.1 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.6.2 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
 <div id="online" class="hidden"><button id="onlineCount">0 en ligne</button><ul id="onlineList"></ul></div>
+<div id="netStatus" class="hidden" role="status" aria-live="polite"><i></i><span id="netStatusTxt"></span><button id="netRetry" class="hidden">Réessayer</button></div>
 <div id="chat" class="hidden">
   <div id="chatLog"></div>
   <div class="chatRow"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Écrire aux visiteurs proches…" aria-label="Message du chat"><kbd class="chatKey">Entrée</kbd><button id="chatSend" aria-label="Envoyer">➤</button></div>
@@ -467,7 +477,7 @@
   <div class="codex" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <header class="cxHead">
       <div class="cxAvatar" aria-hidden="true">LT</div>
-      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.6.1</span></p></div>
+      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.6.2</span></p></div>
       <button class="cxClose" id="aboutClose" aria-label="Fermer">✕</button>
     </header>
     <nav class="cxTabs" role="tablist">
@@ -554,7 +564,7 @@
     <button class="gmBtn on" data-pane="gmSettings">⚙&nbsp; Paramètres</button>
     <button class="gmBtn" data-pane="gmStats" id="gmStatsBtn">📊&nbsp; Statistiques</button>
     <button class="gmBtn" id="aboutBtn2">📖&nbsp; À propos &amp; règles</button>
-    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.6.1</span></p>
+    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.6.2</span></p>
   </nav>
   <section class="gmPanel" id="gmSettings"><h2>Paramètres</h2><div class="settings" data-settings></div></section>
   <section class="gmPanel hidden" id="gmStats"><h2>Statistiques de visite</h2>
@@ -567,7 +577,7 @@
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
 <div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.6.1</div>
+<div id="badge" class="hidden">Prototype v1.6.2</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -4040,25 +4050,52 @@ const net = { ws:null, id:null, name:'', players:new Map(), mic:null, opened:fal
 const ICE = [{ urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];   // remplacé par la liste du serveur (avec relais TURN) si elle existe
 const HEAR_FULL = 8, HEAR_MAX = 22, VOICE_FULL = 2.5, VOICE_MAX = 20;
 const netSend = m => { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(m)); };
+function wsUrl() {
+  const cfg = ((document.querySelector('meta[name="novi-ws"]') || {}).content || '').trim();
+  const own = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  const servedByNode = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.hostname.endsWith('.onrender.com');
+  return servedByNode || !cfg ? own : cfg;
+}
+// L'offre gratuite de Render endort le serveur : on le réveille dès l'écran d'accueil, pendant que le visiteur choisit son pseudo.
+(function wakeServer() {
+  if (location.protocol === 'file:') return;
+  const url = wsUrl().replace(/^ws/, 'http').replace(/\/ws$/, '/ping');
+  if (new URL(url).host === location.host) return;
+  fetch(url, { mode:'no-cors', cache:'no-store' }).catch(() => {});
+})();
+// Pastille d'état du salon (connexion, réveil du serveur, échec)
+let netSlowTimer = 0;
+function netStatus(state) {
+  clearTimeout(netSlowTimer);
+  const el = $('netStatus'), txt = $('netStatusTxt');
+  el.classList.toggle('hidden', !state); el.classList.toggle('down', state === 'down');
+  $('netRetry').classList.toggle('hidden', state !== 'down');
+  if (state === 'connect') { txt.textContent = 'Connexion au salon…';
+    netSlowTimer = setTimeout(() => { txt.textContent = 'Le serveur se réveille, cela peut prendre une minute. Vous pouvez déjà vous promener.'; }, 5000); }
+  else if (state === 'retry') txt.textContent = 'Le serveur se réveille, nouvel essai…';
+  else if (state === 'down') txt.textContent = 'Salon indisponible : la ville reste visitable seul.';
+}
 function netConnect(name) {
   if (location.protocol === 'file:' || !('WebSocket' in window)) return;
   net.name = name;
-  const cfg = (document.querySelector('meta[name="novi-ws"]') || {}).content || '';
-  const own = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-  const servedByNode = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.hostname.endsWith('.onrender.com');
-  const url = servedByNode || !cfg.trim() ? own : cfg.trim();
-  let ws; try { ws = new WebSocket(url); } catch { return; }
+  if (!net.opened) netStatus(net.tries ? 'retry' : 'connect');
+  let ws; try { ws = new WebSocket(wsUrl()); } catch { netStatus('down'); return; }
   net.ws = ws;
-  ws.onopen = () => { net.opened = true; ws.send(JSON.stringify({ t:'hello', name })); };
+  ws.onopen = () => { net.opened = true; net.tries = 0; ws.send(JSON.stringify({ t:'hello', name })); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } onNet(m); };
   ws.onclose = () => {
     net.players.forEach((p, id) => removeRemote(id)); net.ws = null; net.id = null; renderOnline();
-    if (net.opened) { chatSys('Connexion perdue, nouvelle tentative…'); setTimeout(() => netConnect(net.name), 4000); }
+    if (net.opened) { chatSys('Connexion perdue, nouvelle tentative…'); setTimeout(() => netConnect(net.name), 4000); return; }
+    // Première connexion ratée (serveur endormi, réseau) : nouveaux essais de plus en plus espacés, environ deux minutes au total
+    net.tries = (net.tries || 0) + 1;
+    if (net.tries <= 8) setTimeout(() => netConnect(net.name), Math.min(3000 * net.tries, 20000));
+    else netStatus('down');
   };
 }
+$('netRetry').addEventListener('click', () => { net.tries = 0; if (!net.ws) netConnect(net.name); });
 function onNet(m) {
   switch (m.t) {
-    case 'welcome': net.id = m.id; net.name = m.name; buildMe(); if (localStorage.getItem('novi-online-closed') !== '1' && !(isTouch && innerHeight < 500)) $('online').classList.add('open'); if (Array.isArray(m.ice) && m.ice.length) { net.ice = m.ice; net.turn = m.ice.some(s => [].concat(s.urls).some(u => /^turns?:/.test(u))); } m.players.forEach(addRemote); $('chat').classList.remove('hidden'); renderOnline();
+    case 'welcome': netStatus(null); net.id = m.id; net.name = m.name; buildMe(); if (localStorage.getItem('novi-online-closed') !== '1' && !(isTouch && innerHeight < 500)) $('online').classList.add('open'); if (Array.isArray(m.ice) && m.ice.length) { net.ice = m.ice; net.turn = m.ice.some(s => [].concat(s.urls).some(u => /^turns?:/.test(u))); } m.players.forEach(addRemote); $('chat').classList.remove('hidden'); renderOnline();
       chatSys(`Connecté en tant que « ${m.name} ». ${m.players.length ? m.players.length + ' autre(s) visiteur(s) en ligne.' : 'Vous êtes seul pour l’instant.'}`);
       if (net.mic) netSend({ t:'voice', on:true }); break;
     case 'join': addRemote(m); chatSys(`${m.name} est arrivé dans la ville.`); chatSound('join'); renderOnline(); if (net.mic) offerVoice(m.id); break;

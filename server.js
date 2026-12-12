@@ -17,6 +17,8 @@ const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; char
 const HIDDEN = /(^|[\\/])(\.|node_modules|server\.js|package(-lock)?\.json)/;
 
 const server = http.createServer((req, res) => {
+  // réveil du serveur (offre gratuite de Render) : réponse vide, appelable depuis le portfolio
+  if (req.url === '/ping' || req.url.startsWith('/ping?')) { res.writeHead(204, { 'Access-Control-Allow-Origin':'*', 'Cache-Control':'no-store' }); return res.end(); }
   if (req.url.startsWith('/api/')) { res.writeHead(204); return res.end(); }   // statistiques : ignorées en local
   let rel;
   try { rel = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); return res.end(); }

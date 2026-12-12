@@ -49,7 +49,7 @@ function cleanName(raw) {
 }
 
 /* Relais TURN pour la voix : sans lui, deux visiteurs sur des réseaux fermés (4G, entreprise) ne s'entendent pas.
-   Option 1 : Cloudflare Realtime TURN (gratuit jusqu'à 1 To/mois) → CF_TURN_KEY_ID + CF_TURN_API_TOKEN
+   Option 1 : Cloudflare Realtime TURN (0,05 $/Go relayé) → CF_TURN_KEY_ID (identifiant de la clé) + CF_TURN_API_TOKEN (secret de la clé)
    Option 2 : n'importe quel serveur TURN → TURN_URLS (séparées par des virgules) + TURN_USERNAME + TURN_CREDENTIAL */
 const STUN = { urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] };
 let iceCache = { list:null, until:0 };

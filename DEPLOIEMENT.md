@@ -43,9 +43,10 @@ sur certains réseaux d'entreprise très fermés, elle peut ne pas passer (il fa
 Sans relais, deux visiteurs sur des réseaux fermés (4G, réseau d'entreprise, certaines box) ne s'entendent pas :
 la liste « en ligne » affiche alors ⚠️ à côté du visiteur. Le chat écrit marche toujours.
 
-Option gratuite : **Cloudflare Realtime TURN** (1 To/mois offert).
-1. Tableau de bord Cloudflare → Realtime → TURN Server → créer une clé.
-2. Noter le **Turn Token ID** et l'**API Token** affichés.
-3. Sur Render, service `ville-novi` → Environment → ajouter `CF_TURN_KEY_ID` et `CF_TURN_API_TOKEN`.
+Option conseillée : **Cloudflare Realtime TURN**, payé à l'usage (0,05 $ par Go relayé, environ 25 Mo par heure de conversation ; le relais ne sert que quand la connexion directe échoue).
+1. Tableau de bord Cloudflare → **Realtime** → **TURN Server** (https://dash.cloudflare.com/?to=/:account/realtime/turn) → créer une clé TURN.
+2. Copier les deux valeurs affichées : l'**identifiant de la clé** (TURN key ID) et le **secret**. Le secret n'est affiché qu'une fois : s'il est perdu, créer une nouvelle clé.
+3. Sur Render, service `ville-novi` → **Environment** → ajouter `CF_TURN_KEY_ID` (l'identifiant) et `CF_TURN_API_TOKEN` (le secret), puis enregistrer : Render redéploie tout seul.
+4. Vérifier : dans la console du navigateur, `__game.net.turn` vaut `true` (le relais TURN est bien fourni).
 
 Autre serveur TURN : variables `TURN_URLS` (séparées par des virgules), `TURN_USERNAME`, `TURN_CREDENTIAL`.

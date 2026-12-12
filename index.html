@@ -61,7 +61,6 @@
   #insHint { position:absolute; top:84px; left:0; right:0; text-align:center; color:rgba(255,255,255,.6); font-size:12px; pointer-events:none; }
 
   #b-notes { left:calc(50% - 300px); top:calc(50% - 190px); }
-  #insHint { top:118px !important; }
   #insPhotoEmpty { padding:12px; text-align:center; }
   #insBadges { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
   #insBadges span { font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; }
@@ -144,6 +143,155 @@
   #chatSend, #micBtn { appearance:none; border:0; border-radius:9px; background:rgba(20,18,16,.7); color:#fff; font:600 12px system-ui, sans-serif; padding:7px 10px; cursor:pointer; }
   #micBtn { justify-self:start; }
   #micBtn.on { background:#c0262d; }
+
+  /* =================== v1.6 : menus façon jeu vidéo =================== */
+  :root { --gold:#f2c14e; --night:#0f1220; }
+  #pause.gameMenu { justify-content:flex-start; align-items:stretch; padding:0; background:linear-gradient(90deg, rgba(8,10,20,.9), rgba(8,10,20,.62) 34%, rgba(8,10,20,.3)); }
+  .gmSide { width:300px; flex:0 0 auto; padding:48px 30px 28px max(30px, env(safe-area-inset-left)); display:flex; flex-direction:column; gap:6px; color:#fff; }
+  .gmKicker { margin:0; font:700 11px system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+  .gmSide h1 { font:700 46px/1 Georgia, 'Times New Roman', serif; margin:6px 0 26px; }
+  .gmBtn { appearance:none; border:0; text-align:left; background:transparent; color:rgba(255,255,255,.72); font:600 17px system-ui, sans-serif; padding:13px 16px; border-radius:10px; cursor:pointer; border-left:3px solid transparent; transition:background .15s, color .15s, transform .15s; }
+  .gmBtn:hover, .gmBtn.on { background:rgba(255,255,255,.08); color:#fff; border-left-color:var(--gold); transform:translateX(3px); }
+  .gmBtn.primary { background:var(--gold); color:#1d1b19; border-left-color:transparent; margin-bottom:10px; }
+  .gmBtn.primary:hover { background:#ffd36c; color:#1d1b19; }
+  .gmFoot { margin-top:auto; font-size:12px; color:rgba(255,255,255,.45); }
+  .gmPanel { margin-left:auto; width:min(540px, 100%); height:100%; overflow:auto; background:rgba(14,17,30,.94); color:#e8e6ef; padding:34px 34px 30px; box-shadow:-24px 0 60px rgba(0,0,0,.45); border-left:1px solid rgba(255,255,255,.08); animation:gmIn .28s cubic-bezier(.2,.7,.2,1); }
+  @keyframes gmIn { from { transform:translateX(30px); opacity:0; } }
+  .gmPanel h2 { margin:0 0 18px; font:700 24px Georgia, serif; color:#fff; }
+  #pause.fromStart #gmStatsBtn { display:none; }
+  #pause.fromStart { background:rgba(8,10,20,.55); }
+  .settings { background:none; padding:0; margin:0; gap:0; }
+  .stabs { display:flex; gap:2px; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:10px; overflow-x:auto; }
+  .stabs button { appearance:none; border:0; background:none; color:rgba(255,255,255,.6); font:600 13px system-ui, sans-serif; padding:10px 12px; cursor:pointer; white-space:nowrap; border-bottom:3px solid transparent; }
+  .stabs button:hover { color:#fff; }
+  .stabs button.on { color:#fff; border-bottom-color:var(--gold); }
+  .spage { display:grid; animation:gmIn .2s ease-out; }
+  .spage[hidden] { display:none; }
+  .settings h4 { margin:16px 0 4px; font:700 11px system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); }
+  .settings .srow { grid-template-columns:1fr minmax(120px, 190px) 54px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:14px; }
+  .settings .srow span { color:#e8e6ef; }
+  .settings .srow small, .settings .scheck small { display:block; color:rgba(255,255,255,.45); font-size:11.5px; margin-top:2px; }
+  .settings input[type=range] { -webkit-appearance:none; appearance:none; height:6px; border-radius:99px; background:linear-gradient(90deg, var(--gold) var(--v,50%), rgba(255,255,255,.16) var(--v,50%)); cursor:pointer; }
+  .settings input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(242,193,78,.35); }
+  .settings input[type=range]::-moz-range-thumb { width:18px; height:18px; border:0; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(242,193,78,.35); }
+  .settings output { color:var(--gold); }
+  .settings .srow select { width:100%; font:600 13px system-ui, sans-serif; padding:8px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.18); background:#1b2034; color:#fff; grid-column:span 2; }
+  .settings .scheck { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:14px; color:#e8e6ef; cursor:pointer; }
+  .settings .scheck input { order:2; flex:0 0 auto; -webkit-appearance:none; appearance:none; width:44px; height:24px; border-radius:99px; background:rgba(255,255,255,.18); position:relative; cursor:pointer; transition:background .2s; margin:0; }
+  .settings .scheck input::before { content:''; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .settings .scheck input:checked { background:var(--gold); }
+  .settings .scheck input:checked::before { transform:translateX(20px); }
+  .skeys { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; font-size:13px; color:rgba(255,255,255,.75); margin-top:8px; }
+  .skeys kbd, .cxKeys kbd, #insHint kbd, #insClose kbd, #micLbl kbd, .chatKey { font:600 11px ui-monospace, monospace; padding:2px 6px; border-radius:5px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); color:#fff; }
+  #statsBox { background:none; padding:0; color:#e8e6ef; }
+  #statsBox h5, #statsBox h4 { color:#fff; }
+  .setOpen { appearance:none; width:100%; text-align:left; border:1px solid #d9cfbf; background:#fff; border-radius:12px; padding:11px 14px; font:600 14px system-ui, sans-serif; color:var(--ink); cursor:pointer; margin:2px 0 12px; }
+  .setOpen small { font-weight:400; color:#8a8176; margin-left:6px; }
+  .setOpen:hover { border-color:var(--ink); }
+  /* ---------- Carnet « À propos » ---------- */
+  #about { background:rgba(8,10,20,.6); z-index:26; }
+  #pause { z-index:25; }
+  .codex { width:min(880px, 100%); max-height:min(88vh, 760px); display:flex; flex-direction:column; background:#10131f; color:#e8e6ef; border-radius:20px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.08); animation:gmIn .3s cubic-bezier(.2,.7,.2,1); }
+  .cxHead { display:flex; gap:16px; align-items:center; padding:22px 24px 16px; background:linear-gradient(120deg, #1b2240, #10131f 70%); }
+  .cxAvatar { flex:0 0 auto; width:56px; height:56px; border-radius:50%; display:grid; place-items:center; font:700 20px Georgia, serif; color:#1d1b19; background:radial-gradient(circle at 35% 30%, #ffe08a, var(--gold)); box-shadow:0 0 0 3px rgba(242,193,78,.3); }
+  .cxKicker { margin:0; font:700 11px system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+  .cxHead h1 { margin:2px 0; font:700 26px Georgia, serif; color:#fff; }
+  .cxBy { margin:0; font-size:13px; color:rgba(255,255,255,.6); }
+  .cxClose { margin-left:auto; align-self:flex-start; appearance:none; border:0; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.1); color:#fff; font-size:16px; cursor:pointer; }
+  .cxClose:hover { background:rgba(255,255,255,.2); }
+  .cxTabs { display:flex; gap:2px; padding:0 18px; border-bottom:1px solid rgba(255,255,255,.1); overflow-x:auto; }
+  .cxTabs button { appearance:none; border:0; background:none; color:rgba(255,255,255,.6); font:600 14px system-ui, sans-serif; padding:12px 12px; cursor:pointer; white-space:nowrap; border-bottom:3px solid transparent; }
+  .cxTabs button:hover { color:#fff; } .cxTabs button.on { color:#fff; border-bottom-color:var(--gold); }
+  .cxBody { padding:22px 26px; overflow:auto; flex:1; }
+  .cxBody section { animation:gmIn .2s ease-out; }
+  .cxBody h2 { margin:0 0 12px; font:700 21px Georgia, serif; color:#fff; }
+  .cxBody h3 { margin:0 0 10px; font-size:14px; color:var(--gold); }
+  .cxBody p { line-height:1.6; color:rgba(255,255,255,.82); }
+  .cxBody .note { color:rgba(255,255,255,.5); }
+  .cxCards { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin:14px 0; }
+  .cxCards div { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:14px; display:grid; gap:4px; }
+  .cxCards b { color:#fff; } .cxCards span { font-size:13px; color:rgba(255,255,255,.65); line-height:1.45; }
+  .cxList { margin:0; padding-left:18px; display:grid; gap:10px; line-height:1.55; color:rgba(255,255,255,.8); }
+  .cxList b { color:#fff; }
+  .cxCols { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:22px; }
+  .cxKeys { display:grid; grid-template-columns:auto 1fr; gap:9px 14px; margin:0; font-size:14px; }
+  .cxKeys dt { color:#fff; white-space:nowrap; } .cxKeys dd { margin:0; color:rgba(255,255,255,.7); }
+  .cxTimeline { list-style:none; margin:0; padding:0 0 0 22px; border-left:2px solid rgba(242,193,78,.35); display:grid; gap:16px; }
+  .cxTimeline li { position:relative; display:grid; gap:3px; }
+  .cxTimeline li::before { content:''; position:absolute; left:-29px; top:4px; width:12px; height:12px; border-radius:50%; background:#10131f; border:2px solid var(--gold); }
+  .cxTimeline li.now::before { background:var(--gold); box-shadow:0 0 0 4px rgba(242,193,78,.3); }
+  .cxTimeline b { color:#fff; } .cxTimeline span { font-size:13.5px; line-height:1.5; color:rgba(255,255,255,.68); }
+  .cxBody .techs { color:rgba(255,255,255,.6); } .cxBody .techs b { color:#fff; }
+  .cxFoot { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 24px; border-top:1px solid rgba(255,255,255,.08); font-size:12px; color:rgba(255,255,255,.45); }
+  .cxFoot .btn { width:auto; background:var(--gold); color:#1d1b19; text-decoration:none; padding:10px 16px; font-size:14px; }
+  /* ---------- Chat et micro ---------- */
+  #chat { width:min(380px, 70vw); bottom:44px; }
+  #chatLog { gap:2px; padding:8px 10px; border-radius:12px; background:linear-gradient(180deg, rgba(10,12,22,0), rgba(10,12,22,.45)); max-height:190px; }
+  .cl { background:none; padding:2px 0; font-size:13.5px; text-shadow:0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.5); }
+  .cl time { font:600 10.5px ui-monospace, monospace; color:rgba(255,255,255,.45); margin-right:6px; }
+  .chatRow { align-items:center; background:rgba(14,17,30,.72); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:4px 4px 4px 12px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:border-color .15s, box-shadow .15s; }
+  .chatRow:focus-within { border-color:var(--gold); box-shadow:0 0 0 3px rgba(242,193,78,.2); }
+  #chatIn { background:none; color:#fff; padding:7px 0; outline:none; }
+  #chatIn::placeholder { color:rgba(255,255,255,.45); }
+  .chatRow:focus-within .chatKey { display:none; }
+  #chatSend { width:34px; height:34px; padding:0; border-radius:9px; background:var(--gold); color:#1d1b19; font-size:14px; }
+  #micBar { display:flex; align-items:center; gap:10px; justify-self:start; background:rgba(14,17,30,.72); border:1px solid rgba(255,255,255,.12); border-radius:999px; padding:4px 14px 4px 4px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff; font:600 12px system-ui, sans-serif; }
+  #micBtn { width:34px; height:34px; padding:0; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.12); }
+  #micBtn svg, #tMic svg { fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  #micBtn svg { width:18px; height:18px; }
+  #micBtn.on, #micBtn.on:hover { background:#d63a3a; }
+  #micBtn.on .slash, #tMic.on .slash { display:none; }
+  #micBtn .slash { stroke:#ff8a8a; }
+  #micMeter { display:flex; gap:2px; align-items:flex-end; height:16px; }
+  #micMeter i { width:3px; height:30%; border-radius:2px; background:rgba(255,255,255,.22); transition:height .08s, background .08s; }
+  #micMeter i:nth-child(2), #micMeter i:nth-child(6) { height:55%; } #micMeter i:nth-child(3), #micMeter i:nth-child(5) { height:80%; } #micMeter i:nth-child(4) { height:100%; }
+  #micMeter i.lit { background:#4cd964; }
+  #micBar.talk { border-color:#4cd964; box-shadow:0 0 0 3px rgba(76,217,100,.25); }
+  /* ---------- Fiche produit ---------- */
+  #insSheet { position:absolute; right:28px; top:50%; transform:translateY(-50%); width:min(410px, 36vw); max-height:calc(100vh - 56px); overflow:auto; background:rgba(251,248,243,.97); color:var(--ink); border-radius:22px; padding:24px 24px 20px; box-shadow:0 28px 70px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:14px; animation:sheetIn .35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes sheetIn { from { transform:translate(30px, -50%); opacity:0; } }
+  #insSheet #insTitle { position:static; text-align:left; color:var(--ink); pointer-events:auto; }
+  #insSheet #insTitle small { color:var(--brand,#333); opacity:1; font-weight:800; font-size:12px; }
+  #insSheet #insName { display:block; margin-top:4px; font:700 26px/1.15 Georgia, 'Times New Roman', serif; }
+  #insSheet #insBadges span { font:600 11px system-ui, sans-serif; display:inline-block; margin:0; }
+  #insPrice { margin-top:8px; font:800 21px system-ui, sans-serif; color:var(--ink); }
+  #insPrice:empty { display:none; }
+  #insSheet #insBadges { justify-content:flex-start; margin-top:10px; }
+  #insSheet #insBadges span { background:color-mix(in srgb, var(--brand,#333) 13%, white); color:var(--brand,#333); }
+  #insSheet #insBadges span.best { background:#ffd76a; color:#3a2a10; }
+  #insSheet #insBtns { position:static; display:flex; flex-wrap:wrap; gap:3px; background:#eee6da; padding:4px; border-radius:13px; }
+  #insSheet .ibtn { position:static; flex:1 1 auto; justify-content:center; background:transparent; box-shadow:none; padding:8px 10px; font-size:13px; border-radius:10px; color:#5d564d; }
+  #insSheet .ibtn:hover { transform:none; color:var(--ink); background:rgba(255,255,255,.55); }
+  #insSheet .ibtn.on { background:#fff; color:var(--ink); box-shadow:0 2px 10px rgba(0,0,0,.1); }
+  #insSheet .ibtn i { font-size:14px; }
+  #insSheet #insPanel { position:static; transform:none; width:auto; background:none; box-shadow:none; padding:0 2px; border-radius:0; min-height:110px; }
+  #insSheet #insPanel h3 { display:none; }
+  .irow { display:grid; grid-template-columns:38% 1fr; gap:12px; padding:9px 0; border-bottom:1px solid #ebe3d6; font-size:14px; line-height:1.45; }
+  .irow:last-child { border-bottom:0; }
+  .irow b { color:var(--muted); font-weight:600; }
+  .ipara { margin:8px 0; font-size:14px; line-height:1.6; color:#3b3732; }
+  .insCta { display:grid; gap:8px; margin-top:auto; padding-top:4px; }
+  .insCta .buyBtn { background:var(--brand,#1d1b19); padding:13px; font-size:15px; border-radius:12px; }
+  .insCta #insLink { color:var(--brand,#1d1b19); font-weight:600; }
+  #insClose { left:24px; top:22px; bottom:auto; transform:none; background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.25); backdrop-filter:blur(6px); }
+  #insClose:hover { background:rgba(255,255,255,.2); }
+  #insHint { top:76px !important; bottom:auto; left:26px; right:auto; text-align:left; color:rgba(255,255,255,.65); }
+  #inspect #insActions { left:calc((100% - min(410px, 36vw) - 28px) / 2); bottom:28px; width:auto; }
+  #insPhoto { width:170px; top:110px; transform:none; }
+  @media (max-width:900px) {
+    #insSheet { left:10px; right:10px; top:auto; bottom:10px; transform:none; width:auto; max-height:48vh; padding:16px; animation:none; border-radius:18px; }
+    #inspect #insActions { left:50%; bottom:calc(48vh + 22px); }
+    #insPhoto, #insHint { display:none; }
+  }
+  @media (orientation:landscape) and (max-height:520px) {
+    #insSheet { left:auto; right:10px; top:10px; bottom:10px; width:min(52vw, 420px); max-height:none; padding:14px 16px; gap:10px; }
+    #insSheet #insName { font-size:19px; }
+    #inspect #insActions { left:calc((100% - min(52vw, 420px) - 10px) / 2); bottom:12px; }
+    .gmSide { width:200px; padding:16px; } .gmSide h1 { font-size:26px; margin-bottom:10px; } .gmBtn { padding:9px 12px; font-size:14px; }
+    .gmPanel { padding:16px 18px; }
+    .codex { max-height:96vh; } .cxHead { padding:12px 16px 10px; } .cxAvatar { width:40px; height:40px; font-size:15px; } .cxHead h1 { font-size:19px; } .cxBody { padding:14px 18px; }
+  }
+  /* PNJ créateur : rien de plus côté CSS */
   /* ---------- Interface mobile (paysage) ---------- */
   #touchUi { position:fixed; inset:0; z-index:6; pointer-events:none; }
   #touchUi button { pointer-events:auto; appearance:none; border:0; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
@@ -169,7 +317,7 @@
   #rotate .ph { width:58px; height:96px; border:4px solid #fff; border-radius:12px; margin:0 auto 22px; animation:turn 1.8s ease-in-out infinite; }
   @keyframes turn { 0%, 25% { transform:rotate(0); } 60%, 100% { transform:rotate(-90deg); } }
   @media (orientation:portrait) { body.touch.playing #rotate { display:grid; } }
-  body.touch #help, body.touch #badge, body.touch #micBtn, body.touch #mapWrap span { display:none !important; }
+  body.touch #help, body.touch #badge, body.touch #micBar, body.touch #mapWrap span { display:none !important; }
   body.touch #joy { left:calc(env(safe-area-inset-left) + 34px); bottom:calc(env(safe-area-inset-bottom) + 30px); width:132px; height:132px;
     background:radial-gradient(circle, rgba(255,255,255,.08) 0 52%, rgba(255,255,255,.2) 53% 100%); border:2px solid rgba(255,255,255,.55); box-shadow:0 6px 20px rgba(0,0,0,.25); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
   body.touch #joyKnob { left:38px; top:38px; width:56px; height:56px; background:radial-gradient(circle at 35% 30%, #fff, #d9d4cc); box-shadow:0 4px 12px rgba(0,0,0,.35); }
@@ -302,60 +450,124 @@
     <label class="pseudoRow"><span>Votre pseudo <small>(pas de nom ni prénom, juste un pseudo)</small></span>
       <input id="pseudo" maxlength="16" autocomplete="off" spellcheck="false" placeholder="ex. Flocon42">
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
-    <details class="setDetails"><summary>Réglages (qualité, son, commandes…)</summary><div class="settings" data-settings></div></details>
+    <button class="setOpen" id="setOpen" type="button">⚙ Paramètres <small>son, qualité, commandes, micro…</small></button>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.5 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.6 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
 <div id="online" class="hidden"><button id="onlineCount">0 en ligne</button><ul id="onlineList"></ul></div>
 <div id="chat" class="hidden">
   <div id="chatLog"></div>
-  <div class="chatRow"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Entrée pour écrire aux visiteurs proches…"><button id="chatSend">Envoyer</button></div>
-  <button id="micBtn">🎤 Activer le micro (V)</button>
+  <div class="chatRow"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Écrire aux visiteurs proches…" aria-label="Message du chat"><kbd class="chatKey">Entrée</kbd><button id="chatSend" aria-label="Envoyer">➤</button></div>
+  <div id="micBar"><button id="micBtn" aria-label="Micro"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg></button>
+    <div id="micMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="micLbl">Micro coupé · <kbd>V</kbd></span></div>
 </div>
 <div id="about" class="overlay hidden">
-  <div class="card aboutCard">
-    <p class="kicker dark">À propos</p>
-    <h1>La ville du Groupe Novi</h1>
-    <p>Projet réalisé par <b>Lucas Troteseil</b> : une visite virtuelle en 3D des boutiques du Groupe Novi, jouable directement dans le navigateur, sur ordinateur comme sur téléphone, seul ou avec les autres visiteurs.</p>
-    <p>Tout est construit par le code : bâtiments, personnages, animaux, décors de Noël, musiques et bruitages. Aucun modèle 3D ni fichier son n'est importé ; seules les photos et logos des produits sont des images.</p>
-    <h4>Technologies</h4>
-    <div class="techs">
-      <span><b>Three.js</b> · rendu 3D WebGL</span>
-      <span><b>JavaScript</b> · modules ES, sans framework</span>
-      <span><b>Web Audio API</b> · musiques et sons synthétisés</span>
-      <span><b>Web Speech API</b> · voix des vendeurs</span>
-      <span><b>Node.js + WebSocket</b> · multijoueur en temps réel</span>
-      <span><b>WebRTC</b> · chat vocal de proximité</span>
-      <span><b>Canvas 2D</b> · textures générées par le code</span>
-      <span><b>GLSL</b> · ciel, lueur nocturne, fumée</span>
+  <div class="codex" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
+    <header class="cxHead">
+      <div class="cxAvatar" aria-hidden="true">LT</div>
+      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.6</span></p></div>
+      <button class="cxClose" id="aboutClose" aria-label="Fermer">✕</button>
+    </header>
+    <nav class="cxTabs" role="tablist">
+      <button class="on" data-cx="jeu">🏘️ Le jeu</button><button data-cx="regles">🛡️ Règles</button><button data-cx="cmd">🎮 Commandes</button>
+      <button data-cx="dev">🛠️ Développement</button><button data-cx="tech">⚙️ Technique</button><button data-cx="credits">✨ Crédits</button>
+    </nav>
+    <div class="cxBody">
+      <section data-cx="jeu">
+        <h2>Bienvenue dans la ville</h2>
+        <p>Une visite virtuelle en 3D des boutiques du <b>Groupe Novi</b>, jouable dans le navigateur, sur ordinateur comme sur téléphone, seul ou avec les autres visiteurs.</p>
+        <div class="cxCards">
+          <div><b>4 boutiques</b><span>Les Senteurs Gourmandes, Physiomins, Jozz et Pur Eden, avec leurs vrais produits.</span></div>
+          <div><b>Produits en main</b><span>Prenez un produit, faites-le tourner, ouvrez-le, testez-le, lisez sa fiche.</span></div>
+          <div><b>Multijoueur</b><span>Croisez les autres visiteurs, écrivez-leur ou parlez-leur au micro.</span></div>
+          <div><b>Vie de la ville</b><span>Vendeurs qui saluent, enfants, animaux, cycle jour/nuit, neige et Noël.</span></div>
+        </div>
+        <p class="note">Astuce : approchez-vous de moi sur la place pour rouvrir ce carnet à tout moment.</p>
+      </section>
+      <section data-cx="regles" hidden>
+        <h2>Règles et confidentialité</h2>
+        <ul class="cxList">
+          <li><b>Un pseudo, jamais votre nom.</b> Aucun compte, aucune adresse e-mail : seul votre pseudo est partagé.</li>
+          <li><b>Chat de proximité.</b> On lit nettement à moins de 8 m, de plus en plus flou jusqu'à 22 m, rien au-delà.</li>
+          <li><b>Voix de proximité.</b> Le micro est coupé par défaut. On vous entend jusqu'à 20 m, plus fort de près.</li>
+          <li><b>Chat modéré.</b> Insultes filtrées, liens masqués, messages répétés bloqués, mise en sourdine automatique en cas d'abus.</li>
+          <li><b>Vous gardez la main.</b> Masquez un visiteur depuis la liste « en ligne » : vous ne le voyez ni ne l'entendez plus.</li>
+          <li><b>Rien n'est enregistré</b> sur le serveur : ni messages, ni voix. Les statistiques de visite restent dans votre navigateur ; seuls des compteurs anonymes sont regroupés.</li>
+        </ul>
+      </section>
+      <section data-cx="cmd" hidden>
+        <h2>Commandes</h2>
+        <div class="cxCols">
+          <div><h3>Ordinateur</h3><dl class="cxKeys">
+            <dt><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Se déplacer</dd><dt><kbd>Maj</kbd></dt><dd>Courir</dd>
+            <dt><kbd>Souris</kbd></dt><dd>Regarder</dd><dt><kbd>Clic</kbd> <kbd>E</kbd></dt><dd>Interagir</dd>
+            <dt><kbd>C</kbd></dt><dd>Vue 1re / 3e personne</dd><dt><kbd>M</kbd></dt><dd>Plan de la ville</dd>
+            <dt><kbd>Entrée</kbd></dt><dd>Écrire dans le chat</dd><dt><kbd>Tab</kbd></dt><dd>Libérer la souris</dd>
+            <dt><kbd>V</kbd></dt><dd>Micro (ou appuyer pour parler)</dd><dt><kbd>Échap</kbd></dt><dd>Menu et paramètres</dd></dl></div>
+          <div><h3>Téléphone (paysage)</h3><dl class="cxKeys">
+            <dt>Joystick</dt><dd>Se déplacer, au bord pour courir</dd><dt>Glisser</dt><dd>Regarder</dd>
+            <dt>✋</dt><dd>Interagir avec ce que vise le point</dd><dt>🎤 💬</dt><dd>Micro et chat</dd>
+            <dt>👁</dt><dd>Changer de vue</dd><dt>⏸</dt><dd>Menu et paramètres</dd></dl></div>
+        </div>
+      </section>
+      <section data-cx="dev" hidden>
+        <h2>Le développement, version par version</h2>
+        <ol class="cxTimeline">
+          <li><b>v1.0 · La ville</b><span>La place, la fontaine et les quatre boutiques, construites entièrement par le code. Les vrais produits en 3D, qu'on prend en main, ouvre et teste. Décor de Noël, musique et bruitages synthétisés.</span></li>
+          <li><b>v1.1 · Une ville vivante, à plusieurs</b><span>Vendeurs qui saluent et parlent, terrasses où s'asseoir, enfants et animaux, panneaux d'information. Premier multijoueur : pseudo, chat écrit et voix de proximité.</span></li>
+          <li><b>v1.2 · Sécurité et graphismes</b><span>Modération du chat (insultes, liens, répétitions, sourdine), limites par connexion. Pavés en relief, lanternes, ombres plus fines, réglage de qualité pour les téléphones.</span></li>
+          <li><b>v1.3 · L'ambiance</b><span>Écran d'accueil avec survol de la ville, lueur des lumières la nuit, visages, mains et coiffures, nuages et fumée des cheminées. Mise en ligne sur le portfolio.</span></li>
+          <li><b>v1.4 · La voix</b><span>Voix réparée et relais réseau (TURN) pour passer les box et la 4G. Touches micro et souris libre, sons à l'arrivée des messages.</span></li>
+          <li><b>v1.5 · Mobile et 3e personne</b><span>Interface tactile en paysage : joystick, boutons, plein écran. Vue à la 3e personne, ondes au-dessus de qui parle, liste des visiteurs, correctif des bancs.</span></li>
+          <li class="now"><b>v1.6 · Menus de jeu</b><span>Écran de paramètres, ce carnet et son créateur sur la place, chat et micro repensés, fiche produit plus claire.</span></li>
+        </ol>
+      </section>
+      <section data-cx="tech" hidden>
+        <h2>Comment c'est construit</h2>
+        <p>Tout est fabriqué par le code : bâtiments, personnages, animaux, décors, musiques et bruitages. Aucun modèle 3D ni fichier son n'est importé ; seules les photos et logos des produits sont des images.</p>
+        <div class="techs">
+          <span><b>Three.js</b> · rendu 3D WebGL</span><span><b>JavaScript</b> · modules ES, sans framework</span>
+          <span><b>GLSL</b> · ciel, lueur nocturne, fumée</span><span><b>Canvas 2D</b> · textures générées</span>
+          <span><b>Web Audio API</b> · musiques et sons</span><span><b>Web Speech API</b> · voix des vendeurs</span>
+          <span><b>Node.js + WebSocket</b> · multijoueur temps réel</span><span><b>WebRTC</b> · voix pair à pair</span>
+          <span><b>Render</b> · serveur du chat</span><span><b>Cloudflare</b> · page et relais TURN</span>
+        </div>
+        <p class="note">Une seule page HTML d'environ 4 000 lignes, plus un petit serveur Node.js pour le multijoueur et la modération.</p>
+      </section>
+      <section data-cx="credits" hidden>
+        <h2>Crédits</h2>
+        <p>Conception, développement, graphismes et sons : <b>Lucas Troteseil</b>.</p>
+        <p>Les marques, logos et photos de produits appartiennent à leurs propriétaires respectifs (Groupe Novi). Prototype de démonstration.</p>
+        <p>Merci aux visiteurs qui testent la ville et signalent les bugs !</p>
+      </section>
     </div>
-    <div class="aboutBtns"><a class="btn" href="https://lucas-troteseil.fr" target="_blank" rel="noopener">Voir mon portfolio</a><button class="btn light" id="aboutClose">Fermer</button></div>
-    <p class="note">Les marques, logos et photos de produits appartiennent à leurs propriétaires respectifs. Prototype de démonstration.</p>
+    <footer class="cxFoot"><a class="btn" href="https://lucas-troteseil.fr/projects/ville-groupe-novi" target="_blank" rel="noopener">Le projet sur mon portfolio ↗</a><span>Échap pour fermer</span></footer>
   </div>
 </div>
-<div id="pause" class="overlay hidden">
-  <div class="card" style="max-width:440px;text-align:center">
-    <h1>Pause</h1>
-    <p>Réglez vos commandes, puis reprenez la visite.</p>
-    <div class="settings" data-settings style="text-align:left"></div>
-    <details id="statsBox" style="text-align:left">
-      <summary>Statistiques de visite</summary>
-      <div id="statsBody"></div>
+<div id="pause" class="overlay hidden gameMenu">
+  <nav class="gmSide">
+    <p class="gmKicker">La ville du Groupe Novi</p>
+    <h1 id="gmTitle">Pause</h1>
+    <button class="gmBtn primary" id="resume">▶&nbsp; Reprendre</button>
+    <button class="gmBtn on" data-pane="gmSettings">⚙&nbsp; Paramètres</button>
+    <button class="gmBtn" data-pane="gmStats" id="gmStatsBtn">📊&nbsp; Statistiques</button>
+    <button class="gmBtn" id="aboutBtn2">📖&nbsp; À propos &amp; règles</button>
+    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.6</span></p>
+  </nav>
+  <section class="gmPanel" id="gmSettings"><h2>Paramètres</h2><div class="settings" data-settings></div></section>
+  <section class="gmPanel hidden" id="gmStats"><h2>Statistiques de visite</h2>
+    <div id="statsBox"><div id="statsBody"></div>
       <div class="srowBtns"><button class="mini" id="statsCopy">Copier les données</button><button class="mini" id="statsReset">Réinitialiser</button></div>
-      <p class="note" id="statsNote">Enregistrées dans ce navigateur. Sur le portfolio, des compteurs anonymes sont aussi regroupés pour tous les visiteurs.</p>
-    </details>
-    <button class="btn" id="resume" style="margin-top:12px">Reprendre</button>
-    <button class="mini" id="aboutBtn2" style="margin-top:10px">À propos du projet</button>
-  </div>
+      <p class="note" id="statsNote">Enregistrées dans ce navigateur. Sur le portfolio, des compteurs anonymes sont aussi regroupés pour tous les visiteurs.</p></div></section>
 </div>
 
 <div id="crosshair"></div>
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
 <div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.5</div>
+<div id="badge" class="hidden">Prototype v1.6</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -389,25 +601,27 @@
 <div id="rotate"><div><div class="ph"></div>Tournez votre téléphone<br><small style="font-weight:400;opacity:.8">La ville se visite en mode paysage.</small></div></div>
 
 <div id="inspect" class="hidden">
-  <div id="insTitle"><small id="insBrand"></small><span id="insName"></span><div id="insBadges"></div></div>
-  <div id="insHint">Glissez pour faire tourner · Molette pour zoomer · O pour ouvrir · Espace pour tester</div>
+  <div id="insHint">Glisser : tourner · Molette : zoomer · <kbd>O</kbd> ouvrir · <kbd>Espace</kbd> tester</div>
   <aside id="insPhoto">
     <div id="insPhotoBox"><img id="insImg" alt=""><span id="insPhotoEmpty">Photo du produit</span></div>
     <div id="insThumbs"></div>
     <label class="photoBtn" id="insUpload">Déposer la photo<input type="file" id="insFile" accept="image/*"></label>
-    <a id="insBuy" class="buyBtn" href="#" target="_blank" rel="noopener">Acheter sur le site</a>
-    <a id="insLink" href="#" target="_blank" rel="noopener">Voir la fiche complète ↗</a>
   </aside>
-  <div id="insBtns">
+  <section id="insSheet">
+  <div id="insTitle"><small id="insBrand"></small><span id="insName"></span><div id="insPrice"></div><div id="insBadges"></div></div>
+  <div id="insBtns" role="tablist">
     <button class="ibtn" id="b-notes" data-k="notes"><i>🌸</i>Notes olfactives</button>
-    <button class="ibtn" id="b-specs" data-k="specs"><i>📋</i>Spécifications</button>
+    <button class="ibtn" id="b-specs" data-k="specs"><i>📋</i>Caractéristiques</button>
     <button class="ibtn" id="b-conseils" data-k="conseils"><i>💡</i>Conseils</button>
     <button class="ibtn" id="b-compo" data-k="composition"><i>🧪</i>Composition</button>
     <button class="ibtn" id="b-recyc" data-k="recyclage"><i>♻️</i>Recyclage</button>
   </div>
-  <div id="insPanel" class="hidden"><h3 id="insPTitle"></h3><p id="insPText"></p><div class="demo" id="insDemo"></div></div>
+  <div id="insPanel"><h3 id="insPTitle"></h3><div id="insPText"></div><div class="demo" id="insDemo"></div></div>
+  <div class="insCta"><a id="insBuy" class="buyBtn" href="#" target="_blank" rel="noopener">Acheter sur le site</a>
+    <a id="insLink" href="#" target="_blank" rel="noopener">Voir la fiche complète ↗</a></div>
+  </section>
   <div id="insActions"></div>
-  <button id="insClose">Reposer le produit (Échap)</button>
+  <button id="insClose" aria-label="Reposer le produit">✕&nbsp; Reposer <kbd>Échap</kbd></button>
 </div>
 
 <script type="module">
@@ -2551,6 +2765,38 @@ function standUp() {
   }
   player.pos.x = h.x + fx * .8; player.pos.z = h.z + fz * .8;
 }
+/* ---------- PNJ : Lucas Troteseil, le créateur du jeu, sur la place ---------- */
+const DEV = { pos:new THREE.Vector3(-2.6, 0, 6.4), wave:0, near:false, lastHi:-1e9 };
+DEV.p = person({ coat:'#26324a', skin:'#e8c3a4', hair:'#3a2a1e', pants:'#1f2430', scarf:'#f2c14e', hairStyle:3, mouth:'smile' });
+DEV.root = DEV.p.root; DEV.root.position.set(DEV.pos.x, terrainH(DEV.pos.x, DEV.pos.z), DEV.pos.z);
+DEV.root.rotation.y = Math.atan2(0 - DEV.pos.x, 9 - DEV.pos.z);
+scene.add(DEV.root); blob(DEV.root, 0, 0, .7, .7, 0, .35);
+DEV.root.userData = { kind:'dev' }; interactables.push(DEV.root);
+{ const { t, a } = nameTex('Lucas Troteseil · créateur'), lab = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false }));
+  lab.scale.set(.3 * a, .3, 1); lab.position.y = 2.15; lab.renderOrder = 19; DEV.root.add(lab);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(64, 64, 54, 0, Math.PI * 2); g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+  g.fillStyle = '#1d1b19'; g.font = 'bold 78px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('i', 64, 70);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  DEV.mark = new THREE.Sprite(new THREE.SpriteMaterial({ map:tx, transparent:true, depthWrite:false })); DEV.mark.scale.setScalar(.34); DEV.mark.position.y = 2.55; DEV.mark.renderOrder = 19; DEV.root.add(DEV.mark); }
+boxes.push(new THREE.Box3(new THREE.Vector3(DEV.pos.x - .25, 0, DEV.pos.z - .25), new THREE.Vector3(DEV.pos.x + .25, 1.9, DEV.pos.z + .25)));
+function updateDev(dt) {
+  const dx = player.pos.x - DEV.pos.x, dz = player.pos.z - DEV.pos.z, d = Math.hypot(dx, dz);
+  DEV.mark.position.y = 2.55 + Math.sin(worldT * 2.4) * .06; DEV.mark.material.rotation = Math.sin(worldT * 1.3) * .15;
+  if (d < 7) { const a = Math.atan2(dx, dz); let da = a - DEV.root.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); DEV.root.rotation.y += da * Math.min(1, dt * 3); }
+  const near = d < 4.2;
+  if (near && !DEV.near && performance.now() - DEV.lastHi > 60000) { DEV.lastHi = performance.now(); DEV.wave = 2.2; bubble(DEV.root, 'Salut ! Viens me parler pour tout savoir sur le jeu.', 4200); }
+  DEV.near = near;
+  const arm = DEV.p.arms[1];
+  if (DEV.wave > 0) { DEV.wave -= dt; arm.rotation.z = 2.5 + Math.sin(worldT * 11) * .35; arm.rotation.x = 0; }
+  else arm.rotation.z += (.08 - arm.rotation.z) * Math.min(1, dt * 6);
+  walkPose(DEV.p, 0, 0); DEV.p.body.position.y = Math.sin(worldT * 1.6) * .008;
+}
+function talkToDev() {
+  DEV.wave = 1.6; say(DEV.p, 'Salut, moi c’est Lucas ! J’ai construit cette ville. Je te montre tout ?', 1);
+  stats.panels.createur = (stats.panels.createur || 0) + 1; saveStats(); track('panel', '', 'createur');
+  setTimeout(() => openAbout('jeu'), 900);
+}
 const joy = { active:false, id:null, ox:0, oy:0, x:0, y:0 };
 function updatePlayer(dt) {
   let f = 0, r = 0;
@@ -2627,31 +2873,58 @@ function setView(v) {
   toast(v === 'tp' ? 'Vue à la 3e personne' : 'Vue à la 1re personne', v === 'tp' ? 'Vous voyez votre personnage, comme les autres visiteurs le voient.' : 'Vous voyez la ville par les yeux de votre personnage.', 1800);
 }
 /* ---------- Réglages (sensibilité, inversion, champ de vision) ---------- */
-const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11, quality:'auto', view:'fp' };
+const settings = { sens:1, invertY:false, fov:70, sound:true, music:true, volume:.5, time:'auto', xmas:new Date().getMonth() === 11, snow:new Date().getMonth() === 11, quality:'auto', view:'fp', ptt:false, chatSounds:true, voiceVol:1 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('novi-settings') || '{}')); } catch {}
 function saveSettings() { try { localStorage.setItem('novi-settings', JSON.stringify(settings)); } catch {} }
-function applySettings() { applyQuality(); camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); if (AU.voice) AU.voice.gain.value = settings.volume; }
-const FMT = { sens:v => v.toFixed(1) + '×', fov:v => v + '°', volume:v => Math.round(v * 100) + ' %' };
+function applySettings() { applyQuality(); camera.fov = settings.fov; camera.updateProjectionMatrix(); xmasGroup.visible = settings.xmas; xmasObjs.forEach(o => { o.visible = settings.xmas; }); if (AU.master) AU.master.gain.setTargetAtTime(settings.sound ? settings.volume : 0, AU.ctx.currentTime, .1); if (AU.voice) AU.voice.gain.value = settings.volume * settings.voiceVol; }
+const FMT = { sens:v => v.toFixed(1) + '×', fov:v => v + '°', volume:v => Math.round(v * 100) + ' %', voiceVol:v => Math.round(v * 100) + ' %' };
+let setTab = 'ctl';
 function renderSettings() {
-  document.querySelectorAll('[data-settings]').forEach((box, i) => {
-    box.innerHTML = `
-      <h4>Réglages des commandes</h4>
-      <label class="srow"><span>Sensibilité souris</span><input type="range" min="0.2" max="3" step="0.1" data-s="sens" value="${settings.sens}"><output>${settings.sens.toFixed(1)}×</output></label>
-      <label class="srow"><span>Champ de vision</span><input type="range" min="55" max="95" step="1" data-s="fov" value="${settings.fov}"><output>${settings.fov}°</output></label>
-      <label class="scheck"><input type="checkbox" data-s="invertY" ${settings.invertY ? 'checked' : ''}> Inverser l'axe vertical</label>
-      <h4>Affichage</h4>
-      <label class="srow"><span>Qualité</span><select data-s="quality">${[['auto', 'Auto (' + Q_NAME[qAuto] + ')'], ['low', 'Basse · téléphones'], ['medium', 'Moyenne'], ['high', 'Haute']].map(([v, l]) => `<option value="${v}" ${settings.quality === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
-      <label class="srow"><span>Vue</span><select data-s="view">${[['fp', '1re personne'], ['tp', '3e personne (on voit son personnage)']].map(([v, l]) => `<option value="${v}" ${settings.view === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
-      <h4>Ambiance</h4>
-      <label class="srow"><span>Heure</span><select data-s="time">${[['auto', 'Cycle jour/nuit'], ['day', 'Jour'], ['dusk', 'Coucher de soleil'], ['night', 'Nuit']].map(([v, l]) => `<option value="${v}" ${settings.time === v ? 'selected' : ''}>${l}</option>`).join('')}</select><output></output></label>
-      <label class="scheck"><input type="checkbox" data-s="xmas" ${settings.xmas ? 'checked' : ''}> Décorations de Noël</label>
-      <label class="scheck"><input type="checkbox" data-s="snow" ${settings.snow ? 'checked' : ''}> Neige</label>
-      <h4>Son</h4>
-      <label class="scheck"><input type="checkbox" data-s="sound" ${settings.sound ? 'checked' : ''}> Ambiance sonore</label>
-      <label class="scheck"><input type="checkbox" data-s="music" ${settings.music ? 'checked' : ''}> Musique de Noël</label>
-      <label class="srow"><span>Volume</span><input type="range" min="0" max="1" step="0.05" data-s="volume" value="${settings.volume}"><output>${FMT.volume(settings.volume)}</output></label>`;
+  const rng = (k, label, min, max, step, sub = '') => { const v = settings[k], pc = (v - min) / (max - min) * 100;
+    return `<label class="srow"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><input type="range" min="${min}" max="${max}" step="${step}" data-s="${k}" value="${v}" style="--v:${pc}%"><output>${FMT[k](v)}</output></label>`; };
+  const chk = (k, label, sub = '') => `<label class="scheck"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" data-s="${k}" ${settings[k] ? 'checked' : ''}></label>`;
+  const sel = (k, label, opts) => `<label class="srow"><span>${label}</span><select data-s="${k}">${opts.map(([v, l]) => `<option value="${v}" ${settings[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const tabs = [['ctl', '🎮 Commandes'], ['gfx', '🖥️ Affichage'], ['snd', '🔊 Audio'], ['voice', '🎤 Voix & chat']];
+  document.querySelectorAll('[data-settings]').forEach(box => {
+    box.innerHTML = `<div class="stabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === setTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="spage" data-page="ctl" ${setTab === 'ctl' ? '' : 'hidden'}>
+        ${rng('sens', 'Sensibilité', .2, 3, .1, 'Souris ou glisser du doigt')}
+        ${chk('invertY', 'Inverser l’axe vertical')}
+        ${sel('view', 'Vue', [['fp', '1re personne'], ['tp', '3e personne']])}
+        <h4>Touches</h4>
+        <div class="skeys"><span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Se déplacer · <kbd>Maj</kbd> courir</span>
+          <span><kbd>E</kbd> / clic</span><span>Interagir</span><span><kbd>C</kbd></span><span>Vue 1re / 3e personne</span>
+          <span><kbd>M</kbd></span><span>Plan de la ville</span><span><kbd>Entrée</kbd> <kbd>Tab</kbd></span><span>Chat · libérer la souris</span>
+          <span><kbd>V</kbd></span><span>Micro</span></div>
+      </div>
+      <div class="spage" data-page="gfx" ${setTab === 'gfx' ? '' : 'hidden'}>
+        ${sel('quality', 'Qualité', [['auto', 'Auto (' + Q_NAME[qAuto] + ')'], ['low', 'Basse · téléphones'], ['medium', 'Moyenne'], ['high', 'Haute']])}
+        ${rng('fov', 'Champ de vision', 55, 95, 1)}
+        ${sel('time', 'Heure', [['auto', 'Cycle jour/nuit'], ['day', 'Jour'], ['dusk', 'Coucher de soleil'], ['night', 'Nuit']])}
+        ${chk('xmas', 'Décorations de Noël')}
+        ${chk('snow', 'Neige')}
+      </div>
+      <div class="spage" data-page="snd" ${setTab === 'snd' ? '' : 'hidden'}>
+        ${rng('volume', 'Volume général', 0, 1, .05)}
+        ${chk('sound', 'Ambiance sonore', 'Pas, fontaine, vendeurs, bruitages')}
+        ${chk('music', 'Musique de Noël')}
+      </div>
+      <div class="spage" data-page="voice" ${setTab === 'voice' ? '' : 'hidden'}>
+        ${rng('voiceVol', 'Volume des voix', 0, 1.5, .05, 'Les autres visiteurs au micro')}
+        ${chk('ptt', 'Appuyer pour parler', 'Maintenez V pour parler, relâchez pour couper')}
+        ${chk('chatSounds', 'Sons du chat', 'Message reçu, arrivée et départ des visiteurs')}
+        <p class="note" style="color:rgba(255,255,255,.45);margin:12px 0 0">Le micro reste coupé tant que vous ne l’activez pas. Seuls les visiteurs à moins de 20 m vous entendent.</p>
+      </div>`;
   });
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.stabs button'); if (!b) return;
+  setTab = b.dataset.tab;
+  document.querySelectorAll('[data-settings]').forEach(box => {
+    box.querySelectorAll('.stabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === setTab));
+    box.querySelectorAll('.spage').forEach(pg => { pg.hidden = pg.dataset.page !== setTab; });
+  });
+});
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.s;
   if (!k) return;
@@ -2662,7 +2935,10 @@ document.addEventListener('input', e => {
     if (el === e.target) return;
     if (el.type === 'checkbox') el.checked = settings[k]; else el.value = settings[k];
   });
+  if (k === 'ptt') applyPtt();
+  if (k === 'view') me.camD = .3;
   document.querySelectorAll(`[data-s="${k}"]`).forEach(el => {
+    if (el.type === 'range') el.style.setProperty('--v', (settings[k] - el.min) / (el.max - el.min) * 100 + '%');
     const out = el.parentElement.querySelector('output');
     if (out && FMT[k]) out.textContent = FMT[k](settings[k]);
   });
@@ -2842,9 +3118,9 @@ function setTarget(t) {
   if (t) {
     hoverBox.setFromObject(t).expandByScalar(.02); hoverHelper.visible = true;
     $('crosshair').classList.add('active');
-    const u = t.userData, label = u.kind === 'seat' ? 'S’asseoir' : u.kind === 'info' ? `${u.brand.short}, c’est quoi ? Lire le panneau` : u.kind === 'remote' ? `${u.name}` : u.kind === 'npc' ? (u.role === 'host' ? 'Parler à l’hôte d’accueil' : u.brand.id === 'senteurs' ? 'Quel parfum pour moi ? Parler à la conseillère' : 'Parler au conseiller') : `Prendre « ${u.product.name} »`;
+    const u = t.userData, label = u.kind === 'dev' ? 'Parler à Lucas Troteseil, créateur du jeu' : u.kind === 'seat' ? 'S’asseoir' : u.kind === 'info' ? `${u.brand.short}, c’est quoi ? Lire le panneau` : u.kind === 'remote' ? `${u.name}` : u.kind === 'npc' ? (u.role === 'host' ? 'Parler à l’hôte d’accueil' : u.brand.id === 'senteurs' ? 'Quel parfum pour moi ? Parler à la conseillère' : 'Parler au conseiller') : `Prendre « ${u.product.name} »`;
     $('prompt').textContent = isTouch ? label : `${label}  ·  Clic / E`;
-    $('prompt').classList.remove('hidden'); $('tAct').classList.add('ready'); $('tActLbl').textContent = u.kind === 'seat' ? 'S’asseoir' : u.kind === 'remote' ? '' : u.kind === 'npc' ? 'Parler' : u.kind === 'info' ? 'Lire' : 'Prendre';
+    $('prompt').classList.remove('hidden'); $('tAct').classList.add('ready'); $('tActLbl').textContent = u.kind === 'dev' ? 'Parler' : u.kind === 'seat' ? 'S’asseoir' : u.kind === 'remote' ? '' : u.kind === 'npc' ? 'Parler' : u.kind === 'info' ? 'Lire' : 'Prendre';
   } else {
     hoverHelper.visible = false; $('crosshair').classList.remove('active'); $('prompt').classList.add('hidden'); $('tAct').classList.remove('ready'); $('tActLbl').textContent = '';
   }
@@ -2855,6 +3131,7 @@ function interact(t = target) {
   if (u.kind === 'seat') sitDown(t);
   else if (u.kind === 'info') openInfo(u.brand);
   else if (u.kind === 'remote') return;
+  else if (u.kind === 'dev') talkToDev();
   else if (u.kind === 'npc' && u.role === 'host') { const z = shopZones.find(z => z.host && z.host.root === t); say(z.host, 'Bienvenue ! Est-ce que je peux vous aider ?', 1.15); z.host.wave = 2.2;
     toast(u.brand.name, 'Les produits sont sur les étagères : approchez-vous pour les prendre en main. Le conseiller est au comptoir, et le coin fauteuils vous attend près de la vitrine.', 5200); }
   else if (u.kind === 'npc') { const z = shopZones.find(z => z.brand === u.brand); if (z && z.vendor) say(z.vendor, 'Bonjour !', .95); if (u.brand.id === 'senteurs') openQuiz(); else toast(u.brand.name, u.brand.greet, 4200); }
@@ -2934,7 +3211,19 @@ function renderStats() {
       <h5>Visites par boutique</h5>${barsHTML(g.shops.map(r => ({ label:r.brand, v:r.count, c:brandColor(r.brand) })))}`;
   }
 }
-$('statsBox').addEventListener('toggle', () => { renderStats(); if ($('statsBox').open) loadGlobalStats(); });
+function openMenu(pane = 'gmSettings') {
+  $('pause').classList.toggle('fromStart', !started);
+  $('gmTitle').textContent = started ? 'Pause' : 'Paramètres';
+  $('resume').innerHTML = started ? '▶&nbsp; Reprendre' : '←&nbsp; Retour';
+  showPane(pane); $('pause').classList.remove('hidden');
+}
+function showPane(id) {
+  document.querySelectorAll('.gmPanel').forEach(x => x.classList.toggle('hidden', x.id !== id));
+  document.querySelectorAll('.gmBtn[data-pane]').forEach(b => b.classList.toggle('on', b.dataset.pane === id));
+  if (id === 'gmStats') { renderStats(); loadGlobalStats(); }
+}
+document.querySelectorAll('.gmBtn[data-pane]').forEach(b => b.addEventListener('click', () => showPane(b.dataset.pane)));
+$('setOpen').addEventListener('click', () => openMenu('gmSettings'));
 $('statsCopy').addEventListener('click', () => {
   const b = $('statsCopy');
   navigator.clipboard.writeText(JSON.stringify(stats, null, 2)).then(() => { b.textContent = 'Copié !'; }, () => { b.textContent = 'Copie refusée'; });
@@ -3261,9 +3550,10 @@ function openInspect(t) {
   if (guideTarget && guideTarget.userData.product.name === p.name) { guideTarget = null; guideArrow.visible = false; }
   showPhoto(p);
   $('inspect').style.setProperty('--brand', brand.primary);
-  document.querySelectorAll('.ibtn').forEach(b => b.classList.remove('on'));
-  $('insPanel').classList.add('hidden');
+  document.querySelectorAll('.ibtn').forEach(b => b.classList.toggle('hidden', !p.info[b.dataset.k]));
+  $('insPrice').textContent = p.price || '';
   $('inspect').classList.remove('hidden');
+  showInfo(p.info.notes ? 'notes' : 'specs', false); insLayout();
   setTarget(null);
   if (locked) { suppressPause = true; document.exitPointerLock(); }
 }
@@ -3299,13 +3589,29 @@ document.querySelectorAll('.ibtn').forEach(b => b.addEventListener('click', e =>
   e.stopPropagation();
   const k = b.dataset.k, p = ins.product;
   document.querySelectorAll('.ibtn').forEach(x => x.classList.remove('on'));
-  if (ins.key === k) { ins.key = ''; $('insPanel').classList.add('hidden'); return; }
-  b.classList.add('on'); ins.key = k;
-  stats.panels[k] = (stats.panels[k] || 0) + 1; saveStats(); track('panel', ins.brand || '', k);
-  $('insPTitle').textContent = `${PANEL_TITLES[k]} · ${p.name}`;
-  $('insPText').textContent = p.info[k];
-  $('insPanel').classList.remove('hidden');
+  showInfo(k, true);
 }));
+function fmtInfo(text) {   // « Clé : valeur » devient une ligne de tableau, le reste un paragraphe
+  return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^([^:]{2,30}?)\s*:\s*(.+)$/);
+    return m ? `<div class="irow"><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>` : `<p class="ipara">${esc(l)}</p>`;
+  }).join('');
+}
+function showInfo(k, count) {
+  const p = ins.product; if (!p || !p.info[k]) return;
+  ins.key = k;
+  document.querySelectorAll('.ibtn').forEach(x => x.classList.toggle('on', x.dataset.k === k));
+  if (count) { stats.panels[k] = (stats.panels[k] || 0) + 1; saveStats(); track('panel', ins.brand || '', k); }
+  $('insPTitle').textContent = `${PANEL_TITLES[k]} · ${p.name}`;
+  $('insPText').innerHTML = fmtInfo(p.info[k]);
+}
+function insLayout() {   // décale le produit 3D pour qu'il ne passe pas sous la fiche
+  if (!ins.renderer) return;
+  const W = innerWidth, H = innerHeight, r = $('insSheet').getBoundingClientRect(), side = r.width < W * .7;
+  ins.renderer.setSize(W, H); ins.camera.aspect = W / H;
+  ins.camera.setViewOffset(W, H, side ? (W - r.left) / 2 : 0, side ? 0 : (H - r.top) / 2 - 10, W, H);
+  ins.camera.updateProjectionMatrix();
+}
 $('insClose').addEventListener('click', () => closeInspect(false));
 $('insBuy').addEventListener('click', () => { stats.panels.acheter = (stats.panels.acheter || 0) + 1; saveStats(); track('panel', ins.brand || '', 'acheter'); });
 
@@ -3500,6 +3806,7 @@ function pickUp(t) {
 // mains dans la vue d'inspection
 const leftHand = makeHand(false, true), rightHand = makeHand(false, false);
 ins.scene.add(leftHand, rightHand);
+leftHand.visible = rightHand.visible = false;   // v1.6 : plus de mains flottantes autour du produit
 leftHand.scale.setScalar(.62); rightHand.scale.setScalar(.62);
 leftHand.rotation.set(0, -Math.PI / 2, Math.PI); curl(leftHand, .55);
 const R_REST = new THREE.Vector3(.95, -.55, .25);
@@ -3626,7 +3933,7 @@ function enableDragMode() {
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === renderer.domElement;
   const justClosed = performance.now() - closedAt < 600;
-  if (!locked && started && !inspecting && !planOpen && !quizOpen && !dragMode && !suppressPause && !justClosed) { $('pause').classList.remove('hidden'); if ($('statsBox').open) renderStats(); }
+  if (!locked && started && !inspecting && !planOpen && !quizOpen && !dragMode && !suppressPause && !justClosed) openMenu(document.querySelector('.gmBtn.on[data-pane]') ? document.querySelector('.gmBtn.on[data-pane]').dataset.pane : 'gmSettings');
   if (locked) { lockWorked = true; $('pause').classList.add('hidden'); $('resumeHint').classList.add('hidden'); }
   suppressPause = false;
 });
@@ -3643,7 +3950,7 @@ addEventListener('keydown', e => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // saisie du pseudo ou du chat
   if (e.key === 'Enter' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); keys.clear(); $('chatIn').focus(); return; }
   if (e.code === 'Tab' && started && !inspecting && !planOpen && !isTouch) { e.preventDefault(); setFreeMouse(!freeByKey); return; }
-  if (e.code === 'KeyV' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); toggleMic(); return; }
+  if (e.code === 'KeyV' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); if (e.repeat) return; if (settings.ptt) pttDown(); else toggleMic(); return; }
   if (e.code === 'KeyC' && started && !inspecting && !planOpen) { setView(settings.view === 'tp' ? 'fp' : 'tp'); return; }
   if (e.key && e.key.toLowerCase() === 'm' && started && !inspecting) { planOpen ? closePlan(true) : openPlan(); return; }
   keys.add(e.code);
@@ -3805,13 +4112,14 @@ function updateRemotes(dt) {
 }
 /* --- chat écrit : on lit nettement les voisins, de moins en moins bien en s'éloignant --- */
 function chatLine(html, op = 1) {
-  const d = document.createElement('div'); d.className = 'cl'; d.innerHTML = html; d.style.opacity = op;
+  const d = document.createElement('div'); d.className = 'cl'; const now = new Date();
+  d.innerHTML = `<time>${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}</time>` + html; d.style.opacity = op;
   const log = $('chatLog'); log.appendChild(d); while (log.children.length > 40) log.firstChild.remove(); log.scrollTop = log.scrollHeight;
   $('chat').classList.add('recent'); clearTimeout(chatLine.t); chatLine.t = setTimeout(() => $('chat').classList.remove('recent'), 15000);
 }
 const chatSys = text => chatLine(`<i>${esc(text)}</i>`, .8);
 function chatSound(kind, k = 1) {   // petits carillons : message reçu, envoyé, arrivée, départ
-  if (!AU.ctx || !settings.sound) return;
+  if (!AU.ctx || !settings.sound || (!settings.chatSounds && kind !== 'mic')) return;
   const v = .09 * (.4 + .6 * k);
   if (kind === 'msg') { tone(988, 1000, .16, v); setTimeout(() => tone(1319, 1330, .22, v * .85), 90); }
   else if (kind === 'sent') tone(1568, 1200, .07, .035);
@@ -3880,7 +4188,7 @@ async function onSignal(from, d) {
 }
 function voiceBus() {   // la voix des visiteurs suit le volume général, même si l'ambiance sonore est coupée
   if (!AU.voice) { AU.voice = AU.ctx.createGain(); AU.voice.connect(AU.ctx.destination); }
-  AU.voice.gain.value = settings.volume; return AU.voice;
+  AU.voice.gain.value = settings.volume * settings.voiceVol; return AU.voice;
 }
 /* Ondes qui sortent de la bouche de celui qui parle au micro */
 const waveTex = (() => {
@@ -3914,6 +4222,8 @@ function updateSpeaking(dt) {
     talkT = 0;
     document.querySelectorAll('#onlineList li[data-id]').forEach(li => { const id = li.dataset.id, t = id === 'me' ? me.talk : (net.players.get(id) || {}).talk || 0; li.classList.toggle('talk', t > .15); });
     $('tMic').classList.toggle('talk', me.talk > .15);
+    const lit = Math.round(me.talk * 7); document.querySelectorAll('#micMeter i').forEach((b, i) => b.classList.toggle('lit', i < lit));
+    $('micBar').classList.toggle('talk', me.talk > .15);
   }
 }
 function attachVoice(p, stream) {
@@ -3939,15 +4249,28 @@ async function toggleMic() {
     catch { toast('Micro', 'Accès au micro refusé. Le chat écrit reste disponible.'); return; }
     initAudio(); net.players.forEach((p, id) => offerVoice(id));
     netSend({ t:'voice', on:true });
-    toast('Micro activé', 'Les visiteurs proches vous entendent, de moins en moins en s’éloignant.', 3600);
+    toast('Micro activé', settings.ptt && !isTouch ? 'Maintenez V pour parler aux visiteurs proches.' : 'Les visiteurs proches vous entendent, de moins en moins en s’éloignant.', 3600);
   }
   chatSound('mic', net.mic ? 1 : 0);
   if (net.mic && AU.ctx) { me.micSrc = AU.ctx.createMediaStreamSource(net.mic); me.an = AU.ctx.createAnalyser(); me.an.fftSize = 512; me.micSrc.connect(me.an); }
   else if (me.micSrc) { me.micSrc.disconnect(); me.micSrc = me.an = null; }
   $('tMic').classList.toggle('on', !!net.mic);
-  $('micBtn').textContent = net.mic ? '🎤 Micro activé (V)' : '🎤 Activer le micro (V)'; $('micBtn').classList.toggle('on', !!net.mic); renderOnline();
+  $('micBtn').classList.toggle('on', !!net.mic); applyPtt(); renderOnline();
 }
 $('micBtn').addEventListener('click', toggleMic);
+/* Micro ouvert, ou « appuyer pour parler » (maintenir V) */
+function applyPtt() {
+  const live = !!net.mic && (!settings.ptt || isTouch || net.pttOn);
+  if (net.mic) net.mic.getAudioTracks().forEach(t => { t.enabled = live; });
+  $('micLbl').innerHTML = !net.mic ? 'Micro coupé · <kbd>V</kbd>' : settings.ptt && !isTouch ? (net.pttOn ? 'Vous parlez…' : 'Maintenir <kbd>V</kbd> pour parler') : 'Micro ouvert · <kbd>V</kbd> pour couper';
+}
+async function pttDown() {
+  if (!net.mic) { await toggleMic(); if (!net.mic) return; }
+  net.pttOn = true; applyPtt();
+}
+function pttUp() { if (!net.pttOn) return; net.pttOn = false; applyPtt(); }
+addEventListener('keyup', e => { if (e.code === 'KeyV' && settings.ptt) pttUp(); });
+addEventListener('blur', pttUp);
 /* Tab : libère la souris (sans ouvrir la pause) pour cliquer sur le chat ou le micro ; Tab ou Entrée après un message : retour au jeu */
 let freeByKey = false;
 function setFreeMouse(on) {
@@ -3989,7 +4312,7 @@ $('go').addEventListener('click', () => {
   const pseudo = $('pseudo').value.trim().slice(0, 16); try { localStorage.setItem('novi-pseudo', pseudo); } catch {}
   if (!net.ws) netConnect(pseudo);
 });
-$('resume').addEventListener('click', () => { $('pause').classList.add('hidden'); if (!isTouch) requestLock(); });
+$('resume').addEventListener('click', () => { $('pause').classList.add('hidden'); if (started && !isTouch) requestLock(); });
 if (isTouch) document.body.classList.add('touch');
 /* Boutons tactiles : on agit au toucher (pas d'attente du clic) */
 const tBtn = (id, fn) => $(id).addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(e); }, { passive:false });
@@ -3999,17 +4322,36 @@ tBtn('tChat', () => { if (!net.id) return toast('Chat indisponible', 'Le chat de
 tBtn('tView', () => setView(settings.view === 'tp' ? 'fp' : 'tp'));
 tBtn('tRun', () => { touchRun = !touchRun; $('tRun').classList.toggle('on', touchRun); });
 tBtn('tMap', () => { planOpen ? closePlan(true) : openPlan(); });
-tBtn('tPause', () => { $('pause').classList.remove('hidden'); if ($('statsBox').open) renderStats(); });
+tBtn('tPause', () => openMenu());
 $('chatIn').addEventListener('blur', () => $('chat').classList.remove('typing'));
-const openAbout = () => $('about').classList.remove('hidden'), closeAbout = () => $('about').classList.add('hidden');
-$('aboutBtn').addEventListener('click', openAbout); $('aboutBtn2').addEventListener('click', openAbout); $('aboutClose').addEventListener('click', closeAbout);
+let aboutLocked = false;
+function aboutTab(k) {
+  document.querySelectorAll('.cxTabs button').forEach(b => b.classList.toggle('on', b.dataset.cx === k));
+  document.querySelectorAll('.cxBody section').forEach(sec => { sec.hidden = sec.dataset.cx !== k; });
+  $('about').querySelector('.cxBody').scrollTop = 0;
+}
+function openAbout(tab) {
+  if (typeof tab === 'string') aboutTab(tab);
+  aboutLocked = locked; if (locked) { suppressPause = true; document.exitPointerLock(); }
+  $('about').classList.remove('hidden');
+}
+function closeAbout(viaKey) {
+  $('about').classList.add('hidden'); closedAt = performance.now();
+  if (aboutLocked && started && !isTouch && $('pause').classList.contains('hidden')) { aboutLocked = false; if (viaKey === true) showResume(); else requestLock(); }
+}
+document.querySelectorAll('.cxTabs button').forEach(b => b.addEventListener('click', () => aboutTab(b.dataset.cx)));
+$('aboutBtn').addEventListener('click', () => openAbout('jeu')); $('aboutBtn2').addEventListener('click', () => openAbout('jeu')); $('aboutClose').addEventListener('click', () => closeAbout());
 $('about').addEventListener('click', e => { if (e.target === $('about')) closeAbout(); });
-addEventListener('keydown', e => { if (e.code === 'Escape' && !$('about').classList.contains('hidden')) { closeAbout(); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+$('pause').addEventListener('click', e => { if (e.target === $('pause') && !started) $('pause').classList.add('hidden'); });
+addEventListener('keydown', e => {
+  if (e.code === 'Escape' && !$('about').classList.contains('hidden')) { closeAbout(true); e.preventDefault(); e.stopImmediatePropagation(); }
+  else if (e.code === 'Escape' && !started && !$('pause').classList.contains('hidden')) { $('pause').classList.add('hidden'); e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  if (ins.renderer) { ins.renderer.setSize(innerWidth, innerHeight); ins.camera.aspect = innerWidth / innerHeight; ins.camera.updateProjectionMatrix(); }
+  if (ins.renderer) { if (inspecting) insLayout(); else { ins.renderer.setSize(innerWidth, innerHeight); ins.camera.aspect = innerWidth / innerHeight; ins.camera.updateProjectionMatrix(); } }
 });
 
 /* =========================================================
@@ -4033,7 +4375,7 @@ function frame() {
       if ((mapT += dt) > .1) { mapT = 0; drawMinimap(); }
       if (locked || isTouch) setTarget(pick(0, 0));
       else if (dragMode && !isTouch) setTarget(pick(pointerNDC.x, pointerNDC.y));
-      updateSpeaking(dt);
+      updateSpeaking(dt); updateDev(dt);
     } else {
       flyBy();
     }
@@ -4054,7 +4396,7 @@ function flyBy() {
   camera.lookAt(flyLook);
 }
 // crochet de test (sans effet en jeu)
-window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
+window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, talkToDev, openInspectFor:t => openInspect(t), get shelves() { return interactables.filter(o => o.userData.product); }, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
   start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); } };
 function finishLoading() {
   setLoad('Préparation des matériaux…');

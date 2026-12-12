@@ -461,7 +461,7 @@
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <button class="setOpen" id="setOpen" type="button">⚙ Paramètres <small>son, qualité, commandes, micro…</small></button>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.6.2 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.7 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -477,7 +477,7 @@
   <div class="codex" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <header class="cxHead">
       <div class="cxAvatar" aria-hidden="true">LT</div>
-      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.6.2</span></p></div>
+      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.7</span></p></div>
       <button class="cxClose" id="aboutClose" aria-label="Fermer">✕</button>
     </header>
     <nav class="cxTabs" role="tablist">
@@ -531,7 +531,8 @@
           <li><b>v1.3 · L'ambiance</b><span>Écran d'accueil avec survol de la ville, lueur des lumières la nuit, visages, mains et coiffures, nuages et fumée des cheminées. Mise en ligne sur le portfolio.</span></li>
           <li><b>v1.4 · La voix</b><span>Voix réparée et relais réseau (TURN) pour passer les box et la 4G. Touches micro et souris libre, sons à l'arrivée des messages.</span></li>
           <li><b>v1.5 · Mobile et 3e personne</b><span>Interface tactile en paysage : joystick, boutons, plein écran. Vue à la 3e personne, ondes au-dessus de qui parle, liste des visiteurs, correctif des bancs.</span></li>
-          <li class="now"><b>v1.6 · Menus de jeu</b><span>Écran de paramètres, ce carnet et son créateur sur la place, chat et micro repensés, fiche produit plus claire.</span></li>
+          <li><b>v1.6 · Menus de jeu</b><span>Écran de paramètres, ce carnet et son créateur sur la place, chat et micro repensés, fiche produit plus claire.</span></li>
+          <li class="now"><b>v1.7 · Tendances</b><span>Panneau « Tendances » sur la place avec les produits les plus regardés par les visiteurs, et un bouton pour y aller.</span></li>
         </ol>
       </section>
       <section data-cx="tech" hidden>
@@ -564,7 +565,7 @@
     <button class="gmBtn on" data-pane="gmSettings">⚙&nbsp; Paramètres</button>
     <button class="gmBtn" data-pane="gmStats" id="gmStatsBtn">📊&nbsp; Statistiques</button>
     <button class="gmBtn" id="aboutBtn2">📖&nbsp; À propos &amp; règles</button>
-    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.6.2</span></p>
+    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.7</span></p>
   </nav>
   <section class="gmPanel" id="gmSettings"><h2>Paramètres</h2><div class="settings" data-settings></div></section>
   <section class="gmPanel hidden" id="gmStats"><h2>Statistiques de visite</h2>
@@ -577,7 +578,7 @@
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
 <div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.6.2</div>
+<div id="badge" class="hidden">Prototype v1.7</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -848,7 +849,7 @@ const TYPE_INFO = {
               composition:"Base lavante douce ou émulsion, extraits végétaux.\nListe INCI à reprendre depuis la fiche produit.",
               recyclage:"Tube vidé et bouchon : bac de tri des emballages." },
 };
-const PANEL_TITLES = { specs:'Spécifications', notes:'Notes olfactives', conseils:'Conseils', composition:'Composition', recyclage:'Recyclage', acheter:'Clics « Acheter »', quiz:'Quiz parfum', ouvrir:'Produits ouverts', tester:'Produits testés (spray, gouttes…)' };
+const PANEL_TITLES = { specs:'Spécifications', notes:'Notes olfactives', conseils:'Conseils', composition:'Composition', recyclage:'Recyclage', acheter:'Clics « Acheter »', quiz:'Quiz parfum', ouvrir:'Produits ouverts', tester:'Produits testés (spray, gouttes…)', tendances:'Panneau Tendances' };
 
 /* =========================================================
    RENDU
@@ -3128,9 +3129,9 @@ function setTarget(t) {
   if (t) {
     hoverBox.setFromObject(t).expandByScalar(.02); hoverHelper.visible = true;
     $('crosshair').classList.add('active');
-    const u = t.userData, label = u.kind === 'dev' ? 'Parler à Lucas Troteseil, créateur du jeu' : u.kind === 'seat' ? 'S’asseoir' : u.kind === 'info' ? `${u.brand.short}, c’est quoi ? Lire le panneau` : u.kind === 'remote' ? `${u.name}` : u.kind === 'npc' ? (u.role === 'host' ? 'Parler à l’hôte d’accueil' : u.brand.id === 'senteurs' ? 'Quel parfum pour moi ? Parler à la conseillère' : 'Parler au conseiller') : `Prendre « ${u.product.name} »`;
+    const u = t.userData, label = u.kind === 'dev' ? 'Parler à Lucas Troteseil, créateur du jeu' : u.kind === 'seat' ? 'S’asseoir' : u.kind === 'info' ? `${u.brand.short}, c’est quoi ? Lire le panneau` : u.kind === 'trend' ? 'Tendances : voir les produits les plus regardés' : u.kind === 'remote' ? `${u.name}` : u.kind === 'npc' ? (u.role === 'host' ? 'Parler à l’hôte d’accueil' : u.brand.id === 'senteurs' ? 'Quel parfum pour moi ? Parler à la conseillère' : 'Parler au conseiller') : `Prendre « ${u.product.name} »`;
     $('prompt').textContent = isTouch ? label : `${label}  ·  Clic / E`;
-    $('prompt').classList.remove('hidden'); $('tAct').classList.add('ready'); $('tActLbl').textContent = u.kind === 'dev' ? 'Parler' : u.kind === 'seat' ? 'S’asseoir' : u.kind === 'remote' ? '' : u.kind === 'npc' ? 'Parler' : u.kind === 'info' ? 'Lire' : 'Prendre';
+    $('prompt').classList.remove('hidden'); $('tAct').classList.add('ready'); $('tActLbl').textContent = u.kind === 'dev' ? 'Parler' : u.kind === 'seat' ? 'S’asseoir' : u.kind === 'remote' ? '' : u.kind === 'npc' ? 'Parler' : u.kind === 'info' || u.kind === 'trend' ? 'Lire' : 'Prendre';
   } else {
     hoverHelper.visible = false; $('crosshair').classList.remove('active'); $('prompt').classList.add('hidden'); $('tAct').classList.remove('ready'); $('tActLbl').textContent = '';
   }
@@ -3140,6 +3141,7 @@ function interact(t = target) {
   const u = t.userData;
   if (u.kind === 'seat') sitDown(t);
   else if (u.kind === 'info') openInfo(u.brand);
+  else if (u.kind === 'trend') openTrends();
   else if (u.kind === 'remote') return;
   else if (u.kind === 'dev') talkToDev();
   else if (u.kind === 'npc' && u.role === 'host') { const z = shopZones.find(z => z.host && z.host.root === t); say(z.host, 'Bienvenue ! Est-ce que je peux vous aider ?', 1.15); z.host.wave = 2.2;
@@ -3199,7 +3201,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 let globalStats = null;
 function loadGlobalStats() {
   if (!API) return;
-  fetch(API).then(r => r.ok ? r.json() : null).then(d => { if (d) { globalStats = d; renderStats(); } }).catch(() => {});
+  fetch(API).then(r => r.ok ? r.json() : null).then(d => { if (d) { globalStats = d; renderStats(); if (typeof drawTrendBoard === 'function') drawTrendBoard(); } }).catch(() => {});
 }
 let inspectStart = 0;
 const brandColor = name => (BRANDS.find(b => b.name === name) || {}).primary || '#1d1b19';
@@ -3246,6 +3248,85 @@ $('statsCopy').addEventListener('click', () => {
   setTimeout(() => { b.textContent = 'Copier les données'; }, 1800);
 });
 $('statsReset').addEventListener('click', () => { stats = { sessions:0, products:{}, shops:{}, panels:{} }; saveStats(); renderStats(); });
+
+/* ---------- Panneau « Tendances » sur la place, en face de Lucas ----------
+   Produits les plus pris en main par tous les visiteurs (30 jours, /api/ville-stats).
+   Sans données (hors portfolio, ou moins de 3 produits), il montre la sélection du moment. */
+const TREND = { pos:new THREE.Vector3(2.6, 0, 6.4), live:false };
+function trendRows() {
+  const g = globalStats, rows = [];
+  if (g && Array.isArray(g.products)) g.products.forEach(r => {
+    const brand = BRANDS.find(b => b.name === r.brand), product = brand && brand.products.find(p => p.name === r.item);
+    if (!product || rows.length >= 5) return;
+    const buy = (g.buys || []).find(b => b.brand === r.brand && b.item === r.item);
+    rows.push({ brand, product, n:r.count, buys:buy ? buy.count : 0 });
+  });
+  TREND.live = rows.length >= 3;
+  return TREND.live ? rows : BRANDS.map(brand => ({ brand, product:brand.products[0], n:0, buys:0 }));
+}
+{
+  const c = document.createElement('canvas'); c.width = 640; c.height = 500;
+  TREND.canvas = c; TREND.tex = new THREE.CanvasTexture(c); TREND.tex.colorSpace = THREE.SRGBColorSpace; TREND.tex.anisotropy = 8;
+  const g = new THREE.Group(); g.position.set(TREND.pos.x, terrainH(TREND.pos.x, TREND.pos.z), TREND.pos.z);
+  g.rotation.y = Math.atan2(0 - TREND.pos.x, 9 - TREND.pos.z); scene.add(g);
+  const wood = mat('#6b4428', { roughness:.8 });
+  [-1, 1].forEach(sd => { mesh(geo('box', .1, 2.25, .1), wood, sd * .82, 1.12, 0, g).castShadow = true; });
+  mesh(geo('box', 1.72, 1.36, .07), wood, 0, 1.5, 0, g).castShadow = true;
+  mesh(geo('plane', 1.6, 1.25), new THREE.MeshStandardMaterial({ map:TREND.tex, roughness:.85 }), 0, 1.5, .037, g);
+  const shingle = mat('#4a3122', { roughness:.85 });
+  [-1, 1].forEach(sd => { const r = mesh(geo('box', 1.05, .05, .4), shingle, sd * .46, 2.33, 0, g); r.rotation.z = -sd * .5; r.castShadow = true; });
+  const snow = new THREE.Group(); g.add(snow); xmasObjs.push(snow); snow.userData.xmas = true;
+  [-1, 1].forEach(sd => { const r = mesh(geo('box', 1.0, .04, .38), mat('#f6f9fc', { roughness:.9 }), sd * .45, 2.37, 0, snow); r.rotation.z = -sd * .5; });
+  mesh(geo('box', .14, .14, .14), lampMat, 0, 2.6, 0, g);
+  solid(g, 0, 0, 1.85, .3, 0, 2.4); blob(scene, TREND.pos.x, TREND.pos.z, 2, .7, g.rotation.y, .35, .107);
+  g.userData = { kind:'trend' }; interactables.push(g); TREND.group = g;
+}
+function drawTrendBoard() {
+  const c = TREND.canvas, x = c.getContext('2d'), w = c.width, h = c.height, rows = trendRows();
+  x.fillStyle = '#7a4e2d'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#23342b'; x.beginPath(); x.roundRect(22, 22, w - 44, h - 44, 14); x.fill();   // ardoise
+  x.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < 40; i++) x.fillRect(30 + (i * 97) % (w - 80), 30 + (i * 53) % (h - 80), 40, 2);
+  x.textAlign = 'center'; x.fillStyle = '#f6eedd'; x.font = '700 50px Georgia, serif'; x.fillText('Tendances', w / 2, 86);
+  x.fillStyle = '#c9d6c4'; x.font = '500 22px system-ui, sans-serif';
+  x.fillText(TREND.live ? 'Les produits les plus regardés ce mois-ci' : 'La sélection du moment', w / 2, 120);
+  const top = 150, rowH = Math.min(62, (h - top - 70) / rows.length), max = Math.max(1, ...rows.map(r => r.n));
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    x.textAlign = 'left'; x.fillStyle = '#f2c14e'; x.font = '700 30px Georgia, serif'; x.fillText(String(i + 1), 52, y + 32);
+    x.fillStyle = r.brand.primary; x.beginPath(); x.arc(96, y + 22, 9, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#f6eedd'; x.font = '600 24px system-ui, sans-serif';
+    let name = r.product.name;
+    if (x.measureText(name).width > w - 200) { while (x.measureText(name + '…').width > w - 200 && name.length > 4) name = name.slice(0, -1); name = name.trimEnd() + '…'; }
+    x.fillText(name, 116, y + 24);
+    x.fillStyle = '#a9b8a3'; x.font = '500 18px system-ui, sans-serif'; x.fillText(r.brand.name, 116, y + 48);
+    if (TREND.live) { x.fillStyle = r.brand.primary; x.globalAlpha = .85; x.fillRect(w - 150, y + 36, 100 * r.n / max, 6); x.globalAlpha = 1; }
+  });
+  x.textAlign = 'center'; x.fillStyle = '#c9d6c4'; x.font = '600 20px system-ui, sans-serif'; x.fillText('Cliquez pour voir le classement', w / 2, h - 46);
+  TREND.tex.needsUpdate = true;
+}
+drawTrendBoard();
+function openTrends() {
+  if (inspecting || planOpen || quizOpen) return;
+  quizOpen = true; const rows = trendRows();
+  $('quizStep').textContent = 'Panneau de la place';
+  $('quizQ').textContent = TREND.live ? 'Les tendances du mois' : 'La sélection du moment';
+  $('quizWhy').innerHTML = TREND.live
+    ? 'Les produits que les visiteurs ont le plus pris en main ces 30 derniers jours. Compteurs anonymes, sans pseudo.'
+    : 'Un produit phare par boutique. Le classement des visiteurs s’affiche ici dès qu’il y a assez de visites.';
+  $('quizOpts').innerHTML = rows.map((r, i) => `<button data-i="${i}" style="border-left:6px solid ${r.brand.primary}">${i + 1}. ${esc(r.product.name)}<br><small style="font-weight:500;color:#6f6a63">${esc(r.brand.name)}${TREND.live ? ` · pris en main ${r.n} fois${r.buys ? ` · ${r.buys} clic(s) « Acheter »` : ''}` : ''} · Y aller →</small></button>`).join('') +
+    `<button class="primary" id="trendClose">Fermer</button>`;
+  $('quizOpts').querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => {
+    const r = rows[+b.dataset.i], e = planEntries().find(p => p.zone && p.zone.brand === r.brand);
+    closeQuiz(false);
+    if (e) { player.pos.copy(e.pos); player.yaw = e.yaw; player.pitch = -.05; setTimeout(() => toast(r.brand.name, `« ${r.product.name} » est sur les étagères de la boutique.`, 3600), 2600); }
+  }));
+  $('quizNote').textContent = 'Échap pour fermer';
+  $('trendClose').addEventListener('click', () => closeQuiz(false));
+  $('quiz').classList.remove('hidden'); $('resumeHint').classList.add('hidden'); setTarget(null);
+  if (locked) { suppressPause = true; document.exitPointerLock(); }
+  stats.panels.tendances = (stats.panels.tendances || 0) + 1; saveStats(); track('panel', '', 'tendances');
+}
+loadGlobalStats(); setInterval(loadGlobalStats, 5 * 60 * 1000);
 
 /* =========================================================
    SE REPÉRER : mini-carte + plan (touche M)
@@ -4440,7 +4521,7 @@ function flyBy() {
   camera.lookAt(flyLook);
 }
 // crochet de test (sans effet en jeu)
-window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, talkToDev, openInspectFor:t => openInspect(t), get shelves() { return interactables.filter(o => o.userData.product); }, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
+window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, talkToDev, openTrends, get trend() { return TREND; }, openInspectFor:t => openInspect(t), get shelves() { return interactables.filter(o => o.userData.product); }, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
   start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); } };
 function finishLoading() {
   setLoad('Préparation des matériaux…');

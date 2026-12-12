@@ -452,7 +452,7 @@
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <button class="setOpen" id="setOpen" type="button">⚙ Paramètres <small>son, qualité, commandes, micro…</small></button>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.6 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.6.1 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -467,7 +467,7 @@
   <div class="codex" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <header class="cxHead">
       <div class="cxAvatar" aria-hidden="true">LT</div>
-      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.6</span></p></div>
+      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.6.1</span></p></div>
       <button class="cxClose" id="aboutClose" aria-label="Fermer">✕</button>
     </header>
     <nav class="cxTabs" role="tablist">
@@ -554,7 +554,7 @@
     <button class="gmBtn on" data-pane="gmSettings">⚙&nbsp; Paramètres</button>
     <button class="gmBtn" data-pane="gmStats" id="gmStatsBtn">📊&nbsp; Statistiques</button>
     <button class="gmBtn" id="aboutBtn2">📖&nbsp; À propos &amp; règles</button>
-    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.6</span></p>
+    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.6.1</span></p>
   </nav>
   <section class="gmPanel" id="gmSettings"><h2>Paramètres</h2><div class="settings" data-settings></div></section>
   <section class="gmPanel hidden" id="gmStats"><h2>Statistiques de visite</h2>
@@ -567,7 +567,7 @@
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
 <div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.6</div>
+<div id="badge" class="hidden">Prototype v1.6.1</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -2267,7 +2267,7 @@ function openInfo(brand) {
   $('quizQ').innerHTML = `<span style="color:${brand.primary}">${esc(info.q)}</span>`;
   $('quizWhy').innerHTML = `<b>${esc(brand.tagline)}</b><br>${info.lines.map(esc).join('<br>')}<br><br>${esc(brand.greet)}`;
   $('quizOpts').innerHTML = `<p class="note" style="margin:0 0 6px">Dans cette boutique :</p>` + brand.products.map(p => `<button disabled style="cursor:default">${esc(p.name)}</button>`).join('') +
-    `<a class="buyBtn" style="--brand:${brand.primary}" href="${site}" target="_blank" rel="noopener">Voir le site ${esc(brand.name)}</a><button class="primary" id="infoClose" style="background:${brand.primary};border-color:${brand.primary}">Fermer</button>`;
+    `<a class="buyBtn" style="--brand:${brand.primary}" href="${utm(site, 'panneau')}" target="_blank" rel="noopener">Voir le site ${esc(brand.name)}</a><button class="primary" id="infoClose" style="background:${brand.primary};border-color:${brand.primary}">Fermer</button>`;
   $('quizNote').textContent = `${brand.name} · Échap pour fermer`;
   $('infoClose').addEventListener('click', () => closeQuiz(false));
   $('quiz').classList.remove('hidden'); $('resumeHint').classList.add('hidden'); setTarget(null);
@@ -3157,6 +3157,11 @@ function checkZone() {
   }
 }
 
+// Liens vers les boutiques : marqués pour que chaque marque voie dans ses statistiques les visites venues du jeu
+function utm(url, content) {
+  try { const u = new URL(url); u.searchParams.set('utm_source', 'portfolio'); u.searchParams.set('utm_medium', 'ville-3d');
+    u.searchParams.set('utm_campaign', 'boutiques'); u.searchParams.set('utm_content', content); return u.href; } catch { return url; }
+}
 /* =========================================================
    STATISTIQUES (navigateur du visiteur)
    ========================================================= */
@@ -3208,7 +3213,8 @@ function renderStats() {
     $('statsBody').innerHTML += `<h4 style="margin:16px 0 4px">Tous les visiteurs (30 derniers jours)</h4>
       <p class="note">${g.sessions} visite(s) · ${Math.round((g.inspectMs || 0) / 60000)} min passées à inspecter des produits</p>
       <h5>Produits les plus pris en main</h5>${barsHTML(g.products.slice(0, 6).map(r => ({ label:r.item, v:r.count, c:brandColor(r.brand) })))}
-      <h5>Visites par boutique</h5>${barsHTML(g.shops.map(r => ({ label:r.brand, v:r.count, c:brandColor(r.brand) })))}`;
+      <h5>Visites par boutique</h5>${barsHTML(g.shops.map(r => ({ label:r.brand, v:r.count, c:brandColor(r.brand) })))}
+      ${g.buys && g.buys.length ? `<h5>Clics « Acheter » par produit</h5>${barsHTML(g.buys.slice(0, 6).map(r => ({ label:r.item, v:r.count, c:brandColor(r.brand) })))}` : ''}`;
   }
 }
 function openMenu(pane = 'gmSettings') {
@@ -3543,8 +3549,8 @@ function openInspect(t) {
   $('insLink').classList.toggle('hidden', !p.url);
   $('insBuy').classList.toggle('hidden', !p.url);
   if (p.url) {
-    $('insLink').href = p.url;
-    $('insBuy').href = p.url + (p.url.includes('?') ? '&' : '?') + 'utm_source=portfolio&utm_medium=ville-3d&utm_campaign=boutiques';
+    $('insLink').href = utm(p.url, 'fiche');
+    $('insBuy').href = utm(p.url, 'acheter');
     $('insBuy').textContent = p.price ? `Acheter sur le site · ${p.price}` : 'Acheter sur le site';
   }
   if (guideTarget && guideTarget.userData.product.name === p.name) { guideTarget = null; guideArrow.visible = false; }
@@ -3613,7 +3619,8 @@ function insLayout() {   // décale le produit 3D pour qu'il ne passe pas sous l
   ins.camera.updateProjectionMatrix();
 }
 $('insClose').addEventListener('click', () => closeInspect(false));
-$('insBuy').addEventListener('click', () => { stats.panels.acheter = (stats.panels.acheter || 0) + 1; saveStats(); track('panel', ins.brand || '', 'acheter'); });
+$('insBuy').addEventListener('click', () => { stats.panels.acheter = (stats.panels.acheter || 0) + 1; saveStats(); if (ins.product) { track('buy', ins.brand || '', ins.product.name); flush(); } });
+$('insLink').addEventListener('click', () => { if (ins.product) { track('link', ins.brand || '', ins.product.name); flush(); } });
 
 // Photo produit : on essaie l'URL officielle ; si elle est bloquée, l'utilisateur peut déposer le fichier.
 const photos = new Map();

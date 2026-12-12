@@ -9,6 +9,7 @@
 <title>Ville Groupe Novi — prototype 3D</title>
 <meta name="claude:search" content="Prototype de jeu 3D jouable dans le navigateur : une petite ville avec une fontaine et quatre boutiques de marques de cosmétiques, parfums et nutrition. On se déplace à la première personne au clavier (ZQSD ou WASD) et à la souris, on entre dans les magasins et on prend des produits sur les étagères. Chaque produit s'inspecte en 3D, en verre réaliste, avec ses notes, conseils, composition et recyclage. Mains en vue subjective : on ouvre les bouchons, on vaporise le parfum, on verse les huiles et on ouvre les coffrets. Quiz parfum, jour/nuit, Noël, mini-carte. Style pastel, façon visite virtuelle de magasin.">
 
+<link rel="preload" href="vendor/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   :root { --ink:#1d1b19; --paper:#fbf8f3; --muted:#6f6a63; }
   * { box-sizing:border-box; }
@@ -399,6 +400,39 @@
     #insBtns { position:absolute; left:0; right:0; bottom:150px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:0 12px; }
     #insPanel { bottom:210px; }
   }
+
+  /* =================== v1.9 : police du portfolio et HUD unifié =================== */
+  @font-face { font-family:'Geist'; src:url('vendor/fonts/Geist-Variable.woff2') format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; }
+  :root { --ui:'Geist', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --hud-bg:rgba(14,17,30,.78); --hud-line:rgba(255,255,255,.13); --hud-ink:#f3efe6; --hud-dim:rgba(243,239,230,.6); --hud-shadow:0 8px 26px rgba(0,0,0,.28); }
+  body { font-family:var(--ui); }
+  /* écran d'accueil : même police que lucas-troteseil.fr */
+  #loader .card h1, .overlay.hero, .overlay.hero .btn, .overlay.hero .setOpen, .overlay.hero input, .ghost, .kicker { font-family:var(--ui); }
+  .heroTitle h1 { font-family:var(--ui); font-weight:700; letter-spacing:-.045em; line-height:.98; }
+  .kicker { font-weight:600; letter-spacing:.2em; }
+  .heroCard h2 { letter-spacing:-.02em; }
+  .heroTitle .tag { letter-spacing:-.005em; }
+  /* HUD : pastille de connexion, notifications, chat, visiteurs, plan — un seul style de verre sombre */
+  .hudGlass, #netStatus, #toast, .chatRow, #micBar, #online button, #online ul, #prompt, #help, #mapWrap span, #badge {
+    background:var(--hud-bg); color:var(--hud-ink); border:1px solid var(--hud-line); box-shadow:var(--hud-shadow);
+    backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); font-family:var(--ui); }
+  #netStatus, #online button, #micBar, #mapWrap span, #badge { border-radius:999px; }
+  #netStatus { font:500 13px/1.3 var(--ui); }
+  #netStatus button { font-family:var(--ui); }
+  #toast { border-radius:14px; padding:12px 18px 13px; font-size:14.5px; line-height:1.45; text-align:center; }
+  #toast b { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px; }
+  #prompt { border-radius:999px; padding:7px 14px; font-size:13.5px; font-weight:500; }
+  #help { border-radius:12px; color:var(--hud-dim); }
+  #badge { padding:5px 11px; color:var(--hud-dim); font-weight:600; }
+  #mapWrap span { padding:3px 10px; color:var(--hud-dim); }
+  #online button { font:600 12px var(--ui); padding:6px 12px 6px 10px; }
+  #online ul { border-radius:14px; }
+  #chatIn, #chatSend, #micBtn, #micBar, .cl { font-family:var(--ui); }
+  .chatRow { border-radius:14px; }
+  /* bouton « Retour au portfolio » du menu pause */
+  a.gmBtn { text-decoration:none; display:block; }
+  .gmBtn.out { margin-top:14px; font-size:15px; color:rgba(255,255,255,.6); }
+  .gmBtn.out small { display:block; font-size:11.5px; font-weight:500; color:rgba(255,255,255,.4); margin-top:2px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -461,7 +495,7 @@
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <button class="setOpen" id="setOpen" type="button">⚙ Paramètres <small>son, qualité, commandes, micro…</small></button>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.8 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v1.9 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -477,7 +511,7 @@
   <div class="codex" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <header class="cxHead">
       <div class="cxAvatar" aria-hidden="true">LT</div>
-      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.8</span></p></div>
+      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.9</span></p></div>
       <button class="cxClose" id="aboutClose" aria-label="Fermer">✕</button>
     </header>
     <nav class="cxTabs" role="tablist">
@@ -533,7 +567,8 @@
           <li><b>v1.5 · Mobile et 3e personne</b><span>Interface tactile en paysage : joystick, boutons, plein écran. Vue à la 3e personne, ondes au-dessus de qui parle, liste des visiteurs, correctif des bancs.</span></li>
           <li><b>v1.6 · Menus de jeu</b><span>Écran de paramètres, ce carnet et son créateur sur la place, chat et micro repensés, fiche produit plus claire.</span></li>
           <li><b>v1.7 · Tendances</b><span>Panneau « Tendances » sur la place avec les produits les plus regardés par les visiteurs, et un bouton pour y aller.</span></li>
-          <li class="now"><b>v1.8 · Les saisons</b><span>Noël jusqu’au 6 janvier, puis un décor d’hiver : fanions aux couleurs des marques, guirlandes guinguette et comptines. Réglable dans les paramètres.</span></li>
+          <li><b>v1.8 · Les saisons</b><span>Noël jusqu’au 6 janvier, puis un décor d’hiver : fanions aux couleurs des marques, guirlandes guinguette et comptines. Réglable dans les paramètres.</span></li>
+          <li class="now"><b>v1.9 · Finitions</b><span>Vitrines aux couleurs des marques (stores rayés et bandeaux lettrés), police du portfolio sur l’écran d’accueil, notifications, chat et pastille de connexion au même style, bouton « Retour au portfolio » dans le menu.</span></li>
         </ol>
       </section>
       <section data-cx="tech" hidden>
@@ -552,6 +587,7 @@
         <h2>Crédits</h2>
         <p>Conception, développement, graphismes et sons : <b>Lucas Troteseil</b>.</p>
         <p>Les marques, logos et photos de produits appartiennent à leurs propriétaires respectifs (Groupe Novi). Prototype de démonstration.</p>
+        <p>Police de l’interface : Geist, de Vercel, sous licence SIL Open Font License.</p>
         <p>Merci aux visiteurs qui testent la ville et signalent les bugs !</p>
       </section>
     </div>
@@ -566,7 +602,8 @@
     <button class="gmBtn on" data-pane="gmSettings">⚙&nbsp; Paramètres</button>
     <button class="gmBtn" data-pane="gmStats" id="gmStatsBtn">📊&nbsp; Statistiques</button>
     <button class="gmBtn" id="aboutBtn2">📖&nbsp; À propos &amp; règles</button>
-    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.8</span></p>
+    <a class="gmBtn out" id="gmPortfolio" href="https://lucas-troteseil.fr/projects/ville-groupe-novi">↩&nbsp; Retour au portfolio<small>La page du projet sur lucas-troteseil.fr</small></a>
+    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.9</span></p>
   </nav>
   <section class="gmPanel" id="gmSettings"><h2>Paramètres</h2><div class="settings" data-settings></div></section>
   <section class="gmPanel hidden" id="gmStats"><h2>Statistiques de visite</h2>
@@ -579,7 +616,7 @@
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
 <div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.8</div>
+<div id="badge" class="hidden">Prototype v1.9</div>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -1740,6 +1777,31 @@ function upperWinTex(brand) {
 }
 function glowMat(map, k = .25) { const m = new THREE.MeshStandardMaterial({ map, roughness:.15, metalness:.2, emissive:'#ffffff', emissiveMap:map, emissiveIntensity:k }); winMats.push(m); return m; }
 function darker(hex, k = .7) { return '#' + new THREE.Color(hex).multiplyScalar(k).getHexString(); }
+// v1.9 : vitrines aux couleurs des marques — store banne rayé au-dessus de chaque vitrine, lambrequin lettré
+const AWN_STRIPES = 14;
+function awnStripes(x, w, h, brand) {
+  for (let i = 0; i < AWN_STRIPES; i++) { x.fillStyle = i % 2 ? '#fbf6ec' : brand.primary; x.fillRect(Math.floor(i * w / AWN_STRIPES), 0, Math.ceil(w / AWN_STRIPES) + 1, h); }
+}
+function awningTex(brand) {
+  return textureFrom(512, 128, (x, w, h) => {
+    awnStripes(x, w, h, brand);
+    const sh = x.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(0,0,0,.18)'); sh.addColorStop(.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(255,255,255,.08)'); x.fillStyle = sh; x.fillRect(0, 0, w, h);
+  });
+}
+// lambrequin uni à la couleur de la marque, lettré (nom à gauche, slogan à droite), bord festonné ; il s'éclaire doucement la nuit
+const signMats = [];
+function valanceTex(brand, text) {
+  return textureFrom(1280, 112, (x, w, h) => {
+    const sw = w / AWN_STRIPES, edge = h * .78; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, edge);
+    for (let i = AWN_STRIPES - 1; i >= 0; i--) x.arc(i * sw + sw / 2, edge, sw / 2, 0, Math.PI, false);
+    x.closePath(); x.clip();
+    x.fillStyle = brand.primary; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, 0, w, 5);
+    x.fillStyle = 'rgba(255,240,214,.7)'; x.fillRect(0, edge - 6, w, 2);
+    x.fillStyle = '#fff8ea'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 600 46px Georgia, serif';
+    x.fillText(text, w / 2, edge / 2 + 2, w - 90);
+  });
+}
 
 /* ---------- Chalet : murs en planches percés de vraies fenêtres, toit à deux pans, charpente apparente ---------- */
 const ROOF_R = 3.4, EAVE = 7.9;                       // hauteur du faîtage au-dessus des murs, débord latéral du toit
@@ -1856,8 +1918,19 @@ function chaletShell(s, brand) {
     bAdd(darkWood, geo('box', .1, .1, 1.3), sd * 1.75, 3.35, D / 2 + .8, { base:sb }); bAdd(darkWood, geo('box', .1, .55, .1), sd * 1.75, 3.1, D / 2 + .2, { base:sb, rx:.6 });
   });
   // --- façade : soubassement, encadrements, vitrines, jardinières, volets ---
+  const awnM = new THREE.MeshStandardMaterial({ map:awningTex(brand), roughness:.9, side:THREE.DoubleSide });
+  const valBackM = new THREE.MeshStandardMaterial({ map:valanceTex(brand, ""), roughness:.9, side:THREE.BackSide, alphaTest:.5 });
+  const AWN_A = Math.atan2(.4, .82), AWN_L = Math.hypot(.4, .82);
   [-1, 1].forEach(sd => {
     const x = sd * (DOOR / 2 + seg / 2);
+    // store banne : toile inclinée sous la lisse, lambrequin festonné, deux bras de fer
+    bAdd(awnM, geo('plane', VIT.w + .4, AWN_L), x, 2.94, .51, { base:front, rx:-(Math.PI / 2 - AWN_A) });
+    // lambrequin lettré (nom à gauche, slogan à droite) ; l’envers reste uni
+    const valM = new THREE.MeshStandardMaterial({ map:valanceTex(brand, sd < 0 ? brand.name : brand.tagline), roughness:.8, alphaTest:.5, emissive:"#ffffff", emissiveIntensity:0 });
+    valM.emissiveMap = valM.map; signMats.push(valM);
+    bAdd(valM, geo("plane", VIT.w + .4, .34), x, 2.57, .92, { base:front, shadow:false });
+    bAdd(valBackM, geo("plane", VIT.w + .4, .34), x, 2.57, .92, { base:front, shadow:false });
+    [-1, 1].forEach(k => bAdd(iron, geo("box", .035, .035, AWN_L), x + k * (VIT.w / 2 + .18), 2.92, .5, { base:front, rx:AWN_A }));
     bAdd(stone, boxUV(seg, .45, .08), x, .225, .17, { base:front });
     wframe(front, x, (VIT.y0 + VIT.y1) / 2, VIT.w, VIT.y1 - VIT.y0, .17, brandDark, .14);
     bAdd(brandDark, geo('box', .06, VIT.y1 - VIT.y0, .06), x, (VIT.y0 + VIT.y1) / 2, .03, { base:front });
@@ -2769,6 +2842,7 @@ function applyTime(n) {
   updateSky(n);
   lampMat.emissiveIntensity = .3 + 2.4 * n;
   winMats.forEach(m => { m.emissiveIntensity = .25 + n; });
+  signMats.forEach(m => { m.emissiveIntensity = .55 * n; });
   plazaLights.forEach(l => { l.intensity = 14 * smooth(.3, .8, n); });
   haloMat.opacity = .85 * smooth(.25, .8, n);
   stars.visible = n > .6; stars.material.opacity = smooth(.6, 1, n);

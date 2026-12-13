@@ -433,6 +433,38 @@
   a.gmBtn { text-decoration:none; display:block; }
   .gmBtn.out { margin-top:14px; font-size:15px; color:rgba(255,255,255,.6); }
   .gmBtn.out small { display:block; font-size:11.5px; font-weight:500; color:rgba(255,255,255,.4); margin-top:2px; }
+
+  /* =================== v2.0 : panier, caisse et ticket =================== */
+  #bag { position:fixed; right:14px; top:212px; z-index:6; display:flex; align-items:center; gap:8px; padding:7px 14px 7px 11px; border-radius:999px; cursor:pointer;
+    background:var(--hud-bg); color:var(--hud-ink); border:1px solid var(--hud-line); box-shadow:var(--hud-shadow); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); font:600 13px var(--ui); }
+  #bag svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #bag b { min-width:20px; height:20px; padding:0 6px; border-radius:99px; display:grid; place-items:center; background:rgba(255,255,255,.14); font-size:12px; }
+  #bag.full b { background:var(--gold); color:#1d1b19; }
+  #bag kbd { font:600 10.5px ui-monospace, monospace; padding:1px 5px; border-radius:5px; background:rgba(255,255,255,.12); color:var(--hud-dim); }
+  #bag.pop { animation:bagPop .45s cubic-bezier(.2,.9,.3,1.4); }
+  @keyframes bagPop { 40% { transform:scale(1.18); } }
+  body.touch #bag { top:calc(env(safe-area-inset-top) + 178px); } body.touch #bag kbd { display:none; }
+  @media (max-width:720px) { #bag { top:158px; } }
+  #insAdd { appearance:none; border:0; cursor:pointer; width:100%; font-family:var(--ui); }
+  .insCta .ghostBuy, .dlBtn.ghostBuy { background:transparent !important; color:var(--brand, var(--b, #1d1b19)) !important; box-shadow:inset 0 0 0 2px var(--brand, var(--b, #1d1b19)) !important; }
+  #quiz.shopModal .card { max-width:520px; }
+  .cartGroup { border-radius:14px; background:#fff; border:1px solid #e9e1d4; border-top:5px solid var(--b); padding:12px 14px 14px; display:grid; gap:4px; }
+  .cartGroup h4 { margin:0 0 4px; display:flex; justify-content:space-between; font:700 15px var(--ui); color:var(--b); }
+  .cartGroup h4 span { color:var(--ink); }
+  .cartLine { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 0; font-size:14px; }
+  .cartLine { border-bottom:1px solid #f0eadf; }
+  .cartLine small { display:block; color:var(--muted); font-size:12px; }
+  .cartLine .qty { display:flex; align-items:center; gap:8px; flex:none; }
+  #quizOpts .qbtn { width:30px; height:30px; padding:0; border-radius:50%; text-align:center; font:700 16px var(--ui); line-height:1; }
+  #quizOpts button.payBtn { margin-top:8px; text-align:center; background:var(--b, #a85d3a); border-color:var(--b, #a85d3a); color:#fff; }
+  #quizOpts button.payBtn:disabled { opacity:.7; cursor:progress; }
+  #quizOpts button small { font-weight:500; color:#6f6a63; }
+  .scanList { display:grid; gap:2px; margin:6px 0; font:500 14px var(--ui); color:var(--ink); }
+  .scanList div { display:flex; justify-content:space-between; gap:12px; padding:6px 2px; border-bottom:1px dashed #e3d9ca; animation:heroIn .3s ease-out; }
+  .scanList .sum { border-bottom:0; font-weight:700; font-size:16px; padding-top:10px; }
+  .simNote { font-size:12.5px !important; color:#8a6a2a !important; background:#fff6dd; border-radius:10px; padding:8px 10px; }
+  .receipt { display:block; width:min(100%, 340px); margin:4px auto 0; border-radius:6px; filter:drop-shadow(0 10px 24px rgba(0,0,0,.18)); }
+  .dlBtn { display:block; text-align:center; text-decoration:none; padding:12px; border-radius:12px; font:600 15px var(--ui); background:var(--ink); color:#fff; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -495,7 +527,7 @@
       <small class="rules">Chat modéré : insultes filtrées, liens masqués, pas de données personnelles. Un visiteur vous gêne ? Masquez-le depuis la liste « en ligne ».</small></label>
     <button class="setOpen" id="setOpen" type="button">⚙ Paramètres <small>son, qualité, commandes, micro…</small></button>
     <button class="btn" id="go">Entrer dans la ville</button>
-    <p class="note">Prototype v1.9 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
+    <p class="note">Prototype v2.0 · Les quatre marques avec leurs vrais produits, photos et logos.</p>
   </div>
 </div>
 
@@ -511,7 +543,7 @@
   <div class="codex" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <header class="cxHead">
       <div class="cxAvatar" aria-hidden="true">LT</div>
-      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v1.9</span></p></div>
+      <div><p class="cxKicker">Le carnet du créateur</p><h1 id="cxTitle">La ville du Groupe Novi</h1><p class="cxBy">par <b>Lucas Troteseil</b>, développeur web · <span class="ver">Prototype v2.0</span></p></div>
       <button class="cxClose" id="aboutClose" aria-label="Fermer">✕</button>
     </header>
     <nav class="cxTabs" role="tablist">
@@ -538,6 +570,7 @@
           <li><b>Voix de proximité.</b> Le micro est coupé par défaut. On vous entend jusqu'à 20 m, plus fort de près.</li>
           <li><b>Chat modéré.</b> Insultes filtrées, liens masqués, messages répétés bloqués, mise en sourdine automatique en cas d'abus.</li>
           <li><b>Vous gardez la main.</b> Masquez un visiteur depuis la liste « en ligne » : vous ne le voyez ni ne l'entendez plus.</li>
+          <li><b>Achats simulés.</b> Le panier reste dans votre navigateur ; le paiement est une démonstration : aucune carte n’est demandée, rien n’est débité ni envoyé.</li>
           <li><b>Rien n'est enregistré</b> sur le serveur : ni messages, ni voix. Les statistiques de visite restent dans votre navigateur ; seuls des compteurs anonymes sont regroupés.</li>
         </ul>
       </section>
@@ -547,7 +580,7 @@
           <div><h3>Ordinateur</h3><dl class="cxKeys">
             <dt><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Se déplacer</dd><dt><kbd>Maj</kbd></dt><dd>Courir</dd>
             <dt><kbd>Souris</kbd></dt><dd>Regarder</dd><dt><kbd>Clic</kbd> <kbd>E</kbd></dt><dd>Interagir</dd>
-            <dt><kbd>C</kbd></dt><dd>Vue 1re / 3e personne</dd><dt><kbd>M</kbd></dt><dd>Plan de la ville</dd>
+            <dt><kbd>C</kbd></dt><dd>Vue 1re / 3e personne</dd><dt><kbd>M</kbd></dt><dd>Plan de la ville</dd><dt><kbd>B</kbd></dt><dd>Panier</dd>
             <dt><kbd>Entrée</kbd></dt><dd>Écrire dans le chat</dd><dt><kbd>Tab</kbd></dt><dd>Libérer la souris</dd>
             <dt><kbd>V</kbd></dt><dd>Micro (ou appuyer pour parler)</dd><dt><kbd>Échap</kbd></dt><dd>Menu et paramètres</dd></dl></div>
           <div><h3>Téléphone (paysage)</h3><dl class="cxKeys">
@@ -568,7 +601,8 @@
           <li><b>v1.6 · Menus de jeu</b><span>Écran de paramètres, ce carnet et son créateur sur la place, chat et micro repensés, fiche produit plus claire.</span></li>
           <li><b>v1.7 · Tendances</b><span>Panneau « Tendances » sur la place avec les produits les plus regardés par les visiteurs, et un bouton pour y aller.</span></li>
           <li><b>v1.8 · Les saisons</b><span>Noël jusqu’au 6 janvier, puis un décor d’hiver : fanions aux couleurs des marques, guirlandes guinguette et comptines. Réglable dans les paramètres.</span></li>
-          <li class="now"><b>v1.9 · Finitions</b><span>Vitrines aux couleurs des marques (stores rayés et bandeaux lettrés), police du portfolio sur l’écran d’accueil, notifications, chat et pastille de connexion au même style, bouton « Retour au portfolio » dans le menu.</span></li>
+          <li><b>v1.9 · Finitions</b><span>Vitrines aux couleurs des marques (stores rayés et bandeaux lettrés), police du portfolio sur l’écran d’accueil, notifications, chat et pastille de connexion au même style, bouton « Retour au portfolio » dans le menu.</span></li>
+          <li class="now"><b>v2.0 · Le parcours d’achat</b><span>Panier dans toute la ville, passage en caisse au comptoir de chaque boutique, mode de remise, paiement simulé et ticket de caisse à télécharger. Démonstration : rien n’est débité.</span></li>
         </ol>
       </section>
       <section data-cx="tech" hidden>
@@ -603,7 +637,7 @@
     <button class="gmBtn" data-pane="gmStats" id="gmStatsBtn">📊&nbsp; Statistiques</button>
     <button class="gmBtn" id="aboutBtn2">📖&nbsp; À propos &amp; règles</button>
     <a class="gmBtn out" id="gmPortfolio" href="https://lucas-troteseil.fr/projects/ville-groupe-novi">↩&nbsp; Retour au portfolio<small>La page du projet sur lucas-troteseil.fr</small></a>
-    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v1.9</span></p>
+    <p class="gmFoot">Échap : reprendre · <span class="ver">Prototype v2.0</span></p>
   </nav>
   <section class="gmPanel" id="gmSettings"><h2>Paramètres</h2><div class="settings" data-settings></div></section>
   <section class="gmPanel hidden" id="gmStats"><h2>Statistiques de visite</h2>
@@ -615,8 +649,9 @@
 <div id="crosshair"></div>
 <div id="prompt" class="hidden"></div>
 <div id="toast"></div>
-<div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · Échap : pause</div>
-<div id="badge" class="hidden">Prototype v1.9</div>
+<div id="help">ZQSD : se déplacer · Souris : regarder · Clic / E : interagir · Maj : courir · C : vue 1re / 3e personne · Entrée : chat · Tab : souris libre · V : micro · B : panier · Échap : pause</div>
+<div id="badge" class="hidden">Prototype v2.0</div>
+<button id="bag" class="hidden" type="button" aria-label="Ouvrir le panier"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagN">0</b><span id="bagT">Panier</span><kbd>B</kbd></button>
 <div id="mapWrap" class="hidden"><canvas id="minimap" width="320" height="320"></canvas><span>Plan : touche M</span></div>
 <div id="plan" class="overlay hidden">
   <div class="card" style="max-width:460px">
@@ -666,7 +701,8 @@
     <button class="ibtn" id="b-recyc" data-k="recyclage"><i>♻️</i>Recyclage</button>
   </div>
   <div id="insPanel"><h3 id="insPTitle"></h3><div id="insPText"></div><div class="demo" id="insDemo"></div></div>
-  <div class="insCta"><a id="insBuy" class="buyBtn" href="#" target="_blank" rel="noopener">Acheter sur le site</a>
+  <div class="insCta"><button id="insAdd" class="buyBtn" type="button">Ajouter au panier</button>
+    <a id="insBuy" class="buyBtn ghostBuy" href="#" target="_blank" rel="noopener">Acheter directement sur le site ↗</a>
     <a id="insLink" href="#" target="_blank" rel="noopener">Voir la fiche complète ↗</a></div>
   </section>
   <div id="insActions"></div>
@@ -3282,6 +3318,7 @@ function interact(t = target) {
   else if (u.kind === 'dev') talkToDev();
   else if (u.kind === 'npc' && u.role === 'host') { const z = shopZones.find(z => z.host && z.host.root === t); say(z.host, 'Bienvenue ! Est-ce que je peux vous aider ?', 1.15); z.host.wave = 2.2;
     toast(u.brand.name, 'Les produits sont sur les étagères : approchez-vous pour les prendre en main. Le conseiller est au comptoir, et le coin fauteuils vous attend près de la vitrine.', 5200); }
+  else if (u.kind === 'npc' && cart.some(l => l.b === u.brand.id)) openCheckout(u.brand);
   else if (u.kind === 'npc') { const z = shopZones.find(z => z.brand === u.brand); if (z && z.vendor) say(z.vendor, 'Bonjour !', .95); if (u.brand.id === 'senteurs') openQuiz(); else toast(u.brand.name, u.brand.greet, 4200); }
   else pickUp(t);
 }
@@ -3465,6 +3502,171 @@ function openTrends() {
 loadGlobalStats(); setInterval(loadGlobalStats, 5 * 60 * 1000);
 
 /* =========================================================
+   v2.0 : PARCOURS D'ACHAT SIMULÉ — panier, caisse au comptoir, ticket
+   Démonstration : aucun paiement, aucune donnée bancaire demandée. Le panier reste dans ce navigateur.
+   ========================================================= */
+const SHIP = { price:490, freeFrom:4900 };
+const priceCents = p => { const m = /(\d+)(?:,(\d{2}))?\s*€/.exec((p && p.price) || ''); return m ? +m[1] * 100 + +(m[2] || 0) : 0; };
+const euro = c => (c / 100).toLocaleString('fr-FR', { style:'currency', currency:'EUR' });
+const brandById = id => BRANDS.find(b => b.id === id);
+const productByName = (b, n) => b && (b.products || []).find(p => p.name === n);
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('novi-cart') || '[]'); } catch {}
+cart = (Array.isArray(cart) ? cart : []).filter(l => l && productByName(brandById(l.b), l.n) && l.q > 0).map(l => ({ b:l.b, n:l.n, q:Math.min(9, l.q | 0) }));
+function saveCart() { try { localStorage.setItem('novi-cart', JSON.stringify(cart)); } catch {} renderBag(); }
+const lineCents = l => priceCents(productByName(brandById(l.b), l.n)) * l.q;
+const cartCount = (lines = cart) => lines.reduce((s, l) => s + l.q, 0);
+const cartTotal = (lines = cart) => lines.reduce((s, l) => s + lineCents(l), 0);
+function renderBag() {
+  const n = cartCount();
+  $('bagN').textContent = n; $('bagT').textContent = n ? euro(cartTotal()) : 'Panier';
+  $('bag').classList.toggle('hidden', !started); $('bag').classList.toggle('full', n > 0);
+}
+function addToCart(p, brand) {
+  if (!priceCents(p)) return;
+  const l = cart.find(l => l.b === brand.id && l.n === p.name);
+  if (l) l.q = Math.min(9, l.q + 1); else cart.push({ b:brand.id, n:p.name, q:1 });
+  saveCart(); tone(660, 990, .12, .05, 'triangle'); setTimeout(() => tone(990, 1320, .1, .04, 'triangle'), 90);
+  $('bag').classList.remove('pop'); void $('bag').offsetWidth; $('bag').classList.add('pop');
+  track('cart', brand.name, p.name); stats.panels.panier = (stats.panels.panier || 0) + 1; saveStats();
+  const q = cart.find(l => l.b === brand.id && l.n === p.name).q;
+  $('insAdd').textContent = `✓ Dans le panier (${q}) · en ajouter un`;
+}
+function cartGroups() {
+  return BRANDS.map(b => ({ brand:b, lines:cart.filter(l => l.b === b.id) })).filter(g => g.lines.length);
+}
+function openModal() {
+  quizOpen = true; $('quiz').classList.remove('hidden'); $('quiz').classList.add('shopModal'); $('resumeHint').classList.add('hidden'); setTarget(null);
+  if (locked) { suppressPause = true; document.exitPointerLock(); }
+}
+function openCart() {
+  if (inspecting || planOpen || (quizOpen && !$('quiz').classList.contains('shopModal')) || !started) return;
+  const groups = cartGroups(), n = cartCount();
+  $('quizStep').textContent = 'Votre panier';
+  $('quizQ').textContent = n ? `${n} article${n > 1 ? 's' : ''} · ${euro(cartTotal())}` : 'Votre panier est vide';
+  $('quizWhy').innerHTML = n ? 'On règle à la caisse de chaque boutique. <b>Démonstration :</b> le paiement est simulé, rien n’est débité.'
+    : 'Prenez un produit en main sur une étagère, puis choisissez « Ajouter au panier ».';
+  $('quizOpts').innerHTML = groups.map(g => `<div class="cartGroup" style="--b:${g.brand.primary}">
+      <h4>${esc(g.brand.name)}<span>${euro(cartTotal(g.lines))}</span></h4>
+      ${g.lines.map(l => `<div class="cartLine"><span>${esc(l.n)}<small>${euro(lineCents(l) / l.q)} l’unité</small></span>
+        <span class="qty"><button class="qbtn" data-b="${g.brand.id}" data-n="${esc(l.n)}" data-d="-1" aria-label="Retirer un ${esc(l.n)}">−</button><b>${l.q}</b><button class="qbtn" data-b="${g.brand.id}" data-n="${esc(l.n)}" data-d="1" aria-label="Ajouter un ${esc(l.n)}">+</button></span></div>`).join('')}
+      <button class="primary payBtn" data-pay="${g.brand.id}">Passer en caisse chez ${esc(g.brand.short)}</button></div>`).join('')
+    + `<button id="cartClose">${n ? 'Continuer mes achats' : 'Fermer'}</button>`;
+  $('quizOpts').querySelectorAll('.qbtn').forEach(b => b.addEventListener('click', () => {
+    const l = cart.find(l => l.b === b.dataset.b && l.n === b.dataset.n); if (!l) return;
+    l.q = Math.max(0, Math.min(9, l.q + +b.dataset.d)); if (!l.q) cart.splice(cart.indexOf(l), 1);
+    saveCart(); openCart();
+  }));
+  $('quizOpts').querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => goCheckout(brandById(b.dataset.pay))));
+  $('cartClose').addEventListener('click', () => closeQuiz(false));
+  $('quizNote').textContent = 'B ou Échap pour fermer';
+  openModal();
+}
+// La caisse est au comptoir : si l'on n'est pas dans la bonne boutique, on y va, face au conseiller.
+function goCheckout(brand) {
+  const z = shopZones.find(z => z.brand === brand); if (!z) return;
+  if (currentZone === z) { openCheckout(brand); return; }
+  closeQuiz(false, true);
+  const pos = z.group.localToWorld(new THREE.Vector3(-4, 0, -1.15)); pos.y = 1.65;
+  player.pos.copy(pos); player.yaw = brand.rot; player.pitch = -.12;
+  setTimeout(() => { if (!quizOpen && !inspecting) openCheckout(brand); }, 900);
+}
+let co = null;
+function openCheckout(brand) {
+  const lines = cart.filter(l => l.b === brand.id); if (!lines.length) return;
+  const z = shopZones.find(z => z.brand === brand);
+  co = { brand, lines:lines.map(l => ({ ...l })), sub:cartTotal(lines), mode:null };
+  if (z && z.vendor) { say(z.vendor, 'C’est à vous ! Je passe vos articles.', 1); z.vendor.wave = 1.6; }
+  track('checkout', brand.name); stats.panels.caisse = (stats.panels.caisse || 0) + 1; saveStats();
+  $('quizStep').textContent = `Caisse · ${brand.name}`; $('quizQ').textContent = 'Le conseiller passe vos articles';
+  $('quizWhy').innerHTML = '<div class="scanList" id="scanList"></div>';
+  $('quizOpts').innerHTML = ''; $('quizNote').textContent = 'Démonstration : paiement simulé · Échap pour annuler';
+  openModal();
+  const list = $('scanList'), items = co.lines.flatMap(l => Array.from({ length:l.q }, () => l.n)), mine = co;
+  items.forEach((n, i) => setTimeout(() => {
+    if (co !== mine || !quizOpen) return;
+    const p = productByName(brand, n); list.insertAdjacentHTML('beforeend', `<div><span>${esc(n)}</span><b>${euro(priceCents(p))}</b></div>`);
+    tone(1760, 1760, .07, .035, 'square');
+    if (i === items.length - 1) setTimeout(checkoutMode, 350);
+  }, 320 + i * 380));
+}
+function checkoutMode() {
+  if (!co || !quizOpen) return;
+  const free = co.sub >= SHIP.freeFrom;
+  $('scanList').insertAdjacentHTML('beforeend', `<div class="sum"><span>Sous-total</span><b>${euro(co.sub)}</b></div>`);
+  $('quizQ').textContent = 'Comment récupérer vos achats ?';
+  $('quizOpts').innerHTML = `<button data-m="shop">🛍️ Je repars avec mes achats<br><small>Retrait en boutique · gratuit</small></button>
+    <button data-m="ship">📦 Livraison à domicile<br><small>${free ? 'Offerte dès ' + euro(SHIP.freeFrom) : euro(SHIP.price) + ' · offerte dès ' + euro(SHIP.freeFrom)}</small></button>`;
+  $('quizOpts').querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { co.mode = b.dataset.m; checkoutPay(); }));
+}
+function checkoutPay() {
+  co.ship = co.mode === 'ship' && co.sub < SHIP.freeFrom ? SHIP.price : 0; co.total = co.sub + co.ship;
+  $('quizQ').textContent = `À régler : ${euro(co.total)}`;
+  $('quizWhy').innerHTML = `<div class="scanList">${co.lines.map(l => `<div><span>${esc(l.n)} × ${l.q}</span><b>${euro(lineCents(l))}</b></div>`).join('')}
+    <div><span>${co.mode === 'ship' ? 'Livraison' : 'Retrait en boutique'}</span><b>${co.ship ? euro(co.ship) : 'offert'}</b></div>
+    <div class="sum"><span>Total</span><b>${euro(co.total)}</b></div></div>
+    <p class="simNote">Paiement simulé : aucune carte n’est demandée et rien n’est débité.</p>`;
+  $('quizOpts').innerHTML = `<button class="primary payBtn" id="payGo" style="--b:${co.brand.primary}">💳 Payer ${euro(co.total)} · simulé</button><button id="payBack">← Changer le mode de remise</button>`;
+  $('payBack').addEventListener('click', () => {
+    $('quizWhy').innerHTML = '<div class="scanList" id="scanList"></div>';
+    co.lines.forEach(l => $('scanList').insertAdjacentHTML('beforeend', `<div><span>${esc(l.n)} × ${l.q}</span><b>${euro(lineCents(l))}</b></div>`));
+    checkoutMode();
+  });
+  $('payGo').addEventListener('click', () => {
+    const b = $('payGo'); b.disabled = true; b.textContent = 'Paiement en cours…'; $('payBack').disabled = true;
+    setTimeout(checkoutDone, 1300);
+  });
+}
+function checkoutDone() {
+  if (!co || !quizOpen) return;
+  const brand = co.brand, z = shopZones.find(z => z.brand === brand);
+  co.id = `NV-${brand.id.slice(0, 3).toUpperCase()}-${String(Math.floor(1000 + Math.random() * 9000))}`; co.date = new Date();
+  cart = cart.filter(l => l.b !== brand.id); saveCart();
+  tone(1320, 1320, .18, .06, 'sine'); setTimeout(() => tone(1760, 1760, .35, .06, 'sine'), 140);
+  if (z && z.vendor) { say(z.vendor, 'Merci et à bientôt !', 1.05); z.vendor.wave = 2.2; }
+  track('order', brand.name); flush(); stats.orders = (stats.orders || 0) + 1; saveStats();
+  const img = receiptCanvas(co).toDataURL('image/png'), site = productUrlHost(brand);
+  $('quizStep').textContent = `Commande ${co.id}`; $('quizQ').textContent = 'Merci pour votre commande !';
+  $('quizWhy').innerHTML = `<img class="receipt" src="${img}" alt="Ticket de caisse ${esc(brand.name)}, commande ${co.id}, total ${euro(co.total)}">`;
+  $('quizOpts').innerHTML = `<a class="dlBtn" download="ticket-${co.id}.png" href="${img}">⬇ Télécharger le ticket</a>`
+    + (site ? `<a class="dlBtn ghostBuy" style="--b:${brand.primary}" target="_blank" rel="noopener" href="${utm(site, 'ticket')}">Retrouver ces produits sur ${esc(new URL(site).hostname.replace(/^www\./, ''))} ↗</a>` : '')
+    + `<button class="primary" id="coClose">Continuer la visite</button>`;
+  $('quizNote').textContent = 'Commande fictive : rien n’a été débité ni envoyé.';
+  $('coClose').addEventListener('click', () => closeQuiz(false));
+  co = null;
+}
+function productUrlHost(brand) { const p = (brand.products || []).find(p => p.url); try { return p ? new URL(p.url).origin + '/' : ''; } catch { return ''; } }
+function receiptCanvas(o) {
+  const W = 560, H = 470 + o.lines.length * 40, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), F = 'Geist, system-ui, sans-serif';
+  x.fillStyle = '#fffdf8'; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, H - 14);
+  for (let i = W; i > 0; i -= 20) { x.lineTo(i - 10, H); x.lineTo(i - 20, H - 14); }
+  x.closePath(); x.fill();
+  x.fillStyle = o.brand.primary; x.fillRect(0, 0, W, 104);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'italic 700 34px Georgia, serif'; x.fillText(o.brand.name, W / 2, 54, W - 40);
+  x.font = `500 15px ${F}`; x.globalAlpha = .85; x.fillText('La ville du Groupe Novi · boutique 3D', W / 2, 84); x.globalAlpha = 1;
+  x.fillStyle = '#6f6a63'; x.font = `500 15px ${F}`; x.textAlign = 'left';
+  x.fillText(o.date.toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' }) + ' · ' + o.date.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }), 32, 140);
+  x.textAlign = 'right'; x.fillText(`N° ${o.id}`, W - 32, 140);
+  const dash = y => { x.strokeStyle = '#d9d1c4'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(32, y); x.lineTo(W - 32, y); x.stroke(); x.setLineDash([]); };
+  dash(160); let y = 196;
+  o.lines.forEach(l => {
+    x.fillStyle = '#1d1b19'; x.textAlign = 'left'; x.font = `500 17px ${F}`; x.fillText(`${l.q} × ${l.n}`, 32, y, W - 200);
+    x.textAlign = 'right'; x.fillText(euro(lineCents(l)), W - 32, y); y += 40;
+  });
+  dash(y - 16); y += 14;
+  const row = (a, b, bold) => { x.font = `${bold ? 700 : 500} ${bold ? 22 : 16}px ${F}`; x.fillStyle = bold ? '#1d1b19' : '#4a453f'; x.textAlign = 'left'; x.fillText(a, 32, y); x.textAlign = 'right'; x.fillText(b, W - 32, y); y += bold ? 40 : 30; };
+  row('Sous-total', euro(o.sub)); row(o.mode === 'ship' ? 'Livraison à domicile' : 'Retrait en boutique', o.ship ? euro(o.ship) : 'offert'); row('Total', euro(o.total), true);
+  x.fillStyle = '#4a453f'; x.font = `500 15px ${F}`; x.textAlign = 'left'; x.fillText('Payé par carte · paiement simulé', 32, y); y += 34;
+  for (let i = 0, bx = 150; bx < W - 150; i++) { const w = 1 + ((i * 7 + o.id.charCodeAt(i % o.id.length)) % 4); x.fillStyle = '#1d1b19'; x.fillRect(bx, y, w, 46); bx += w + 2 + (i % 3); }
+  y += 72; x.textAlign = 'center'; x.fillStyle = o.brand.primary; x.font = 'italic 600 20px Georgia, serif'; x.fillText('Merci et à bientôt !', W / 2, y);
+  x.fillStyle = '#9a938a'; x.font = `500 12.5px ${F}`; x.fillText('Commande fictive · démonstration, aucun débit ni envoi', W / 2, y + 26);
+  return c;
+}
+$('insAdd').addEventListener('click', () => { const b = BRANDS.find(b => b.name === ins.brand); if (ins.product && b) addToCart(ins.product, b); });
+$('bag').addEventListener('click', () => { if (quizOpen) closeQuiz(false); else openCart(); });
+
+/* =========================================================
    SE REPÉRER : mini-carte + plan (touche M)
    ========================================================= */
 const mm = $('minimap'), mctx = mm.getContext('2d');
@@ -3540,7 +3742,7 @@ function openQuiz() {
 }
 function closeQuiz(viaKey, keepFree) {
   if (!quizOpen) return;
-  quizOpen = false; $('quiz').classList.add('hidden'); closedAt = performance.now();
+  quizOpen = false; co = null; $('quiz').classList.add('hidden'); $('quiz').classList.remove('shopModal'); closedAt = performance.now();
   if (keepFree || dragMode || isTouch) return;
   if (viaKey) showResume(); else requestLock();
 }
@@ -3791,13 +3993,15 @@ function openInspect(t) {
   if (p.url) {
     $('insLink').href = utm(p.url, 'fiche');
     $('insBuy').href = utm(p.url, 'acheter');
-    $('insBuy').textContent = p.price ? `Acheter sur le site · ${p.price}` : 'Acheter sur le site';
+    $('insBuy').textContent = 'Acheter directement sur le site ↗';
   }
   if (guideTarget && guideTarget.userData.product.name === p.name) { guideTarget = null; guideArrow.visible = false; }
   showPhoto(p);
   $('inspect').style.setProperty('--brand', brand.primary);
   document.querySelectorAll('.ibtn').forEach(b => b.classList.toggle('hidden', !p.info[b.dataset.k]));
   $('insPrice').textContent = p.price || '';
+  { const pc = priceCents(p), inCart = cart.find(l => l.n === p.name);
+    $('insAdd').classList.toggle('hidden', !pc); $('insAdd').textContent = inCart ? `✓ Dans le panier (${inCart.q}) · en ajouter un` : `Ajouter au panier · ${euro(pc)}`; }
   $('inspect').classList.remove('hidden');
   showInfo(p.info.notes ? 'notes' : 'specs', false); insLayout();
   setTarget(null);
@@ -4193,6 +4397,7 @@ addEventListener('keydown', e => {
   if (inspecting && e.code === 'Space') { e.preventDefault(); doAction(); return; }
   if (e.code === 'Escape' && planOpen) { e.preventDefault(); closePlan(true); return; }
   if (e.code === 'Escape' && quizOpen) { e.preventDefault(); closeQuiz(true); return; }
+  if (e.code === 'KeyB' && quizOpen && $('quiz').classList.contains('shopModal') && !co) { e.preventDefault(); closeQuiz(true); return; }
   if (quizOpen) return;
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // saisie du pseudo ou du chat
   if (e.key === 'Enter' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); keys.clear(); $('chatIn').focus(); return; }
@@ -4200,6 +4405,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyV' && started && net.id && !inspecting && !planOpen) { e.preventDefault(); if (e.repeat) return; if (settings.ptt) pttDown(); else toggleMic(); return; }
   if (e.code === 'KeyC' && started && !inspecting && !planOpen) { setView(settings.view === 'tp' ? 'fp' : 'tp'); return; }
   if (e.key && e.key.toLowerCase() === 'm' && started && !inspecting) { planOpen ? closePlan(true) : openPlan(); return; }
+  if (e.code === 'KeyB' && started && !inspecting && !planOpen) { e.preventDefault(); openCart(); return; }
   keys.add(e.code);
   if (e.code === 'KeyE' && started) interact();
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
@@ -4573,7 +4779,7 @@ $('pseudo').value = localStorage.getItem('novi-pseudo') || '';
 $('chips').innerHTML = BRANDS.map(b => `<span class="chip" style="background:${b.primary}"><img src="${b.logoW}" alt="${b.name}"></span>`).join('');
 if (isTouch) { $('keysDesktop').classList.add('hidden'); $('keysTouch').classList.remove('hidden'); }
 $('go').addEventListener('click', () => {
-  started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); $('badge').classList.remove('hidden');
+  started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); renderBag(); $('badge').classList.remove('hidden');
   stats.sessions++; saveStats(); track('session', ''); initAudio();
   buildMe();
   if (isTouch) {
@@ -4670,8 +4876,8 @@ function flyBy() {
   camera.lookAt(flyLook);
 }
 // crochet de test (sans effet en jeu)
-window.__game = { animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, talkToDev, openTrends, get trend() { return TREND; }, openInspectFor:t => openInspect(t), get shelves() { return interactables.filter(o => o.userData.product); }, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
-  start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); } };
+window.__game = { get cart() { return cart; }, addToCart, openCart, goCheckout, openCheckout, animals, benches, sitDown, player, camera, renderer, interactables, openInspect, pickUp, openPlan, openQuiz, settings, applySettings, setView, me, talkToDev, openTrends, get trend() { return TREND; }, openInspectFor:t => openInspect(t), get shelves() { return interactables.filter(o => o.userData.product); }, get target() { return target; }, get quality() { return qApplied; }, net, toggleMic, blocked, standUp, get seats() { return interactables.filter(o => o.userData.kind === 'seat'); }, get stats() { return stats; },
+  start(){ started = true; $('start').classList.add('hidden'); $('mapWrap').classList.remove('hidden'); renderBag(); } };
 function finishLoading() {
   setLoad('Préparation des matériaux…');
   requestAnimationFrame(() => {
